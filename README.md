@@ -40,24 +40,32 @@ Leaking taps, dead lights and broken chairs often stay broken for weeks. Reporti
 - **Fix-it Rush minigame:** a 45-second game on the SEECS ground floor plan. Faults such as leaking taps, flickering lights and broken chairs pop up; tap them before their timer ring runs out. Fast fixes build a combo, three misses end the shift, and the best score is saved.
 - **Light and dark themes:** a toggle in the header; the choice is remembered.
 - **Works on phones:** the layout adapts to small screens and every room is a large tap target.
-- **Reset demo data:** a button in the admin inbox puts the sample reports back, handy before a presentation.
+- **Reset demo data:** a button in the admin inbox puts the sample reports back for everyone, handy before a presentation.
+- **Live for everyone:** reports, comments and status changes sync across all devices in real time through Firebase.
 
 ## Architecture
 
 ```
+ Every phone / laptop                                        Google Firebase
 ┌──────────────────────┐   ┌───────────────────────────┐   ┌──────────────────────┐
-│ Interface            │ → │ App logic (JavaScript)    │ → │ Storage              │
-│ HTML, CSS, SVG       │   │ hash routing, floor-plan  │   │ browser localStorage │
-│ buildings and plans  │   │ generation, duplicate     │   │ (swappable for REST  │
-│                      │   │ grouping, image resizing, │   │ API + database)      │
-│                      │   │ analytics                 │   │                      │
-└──────────────────────┘   └───────────────────────────┘   └──────────────────────┘
+│ Interface            │ → │ App logic (JavaScript)    │ ⇄ │ Cloud Firestore      │
+│ HTML, CSS, SVG       │   │ hash routing, floor-plan  │   │ "issues" collection, │
+│ buildings and plans  │   │ generation, duplicate     │   │ one document per     │
+│                      │   │ grouping, image resizing, │   │ ticket, live updates │
+│                      │   │ analytics, live sync      │   │ pushed to everyone   │
+└──────────────────────┘   └─────────────┬─────────────┘   └──────────────────────┘
+                                         ↓
+                           browser localStorage (offline copy and fallback)
+ Hosting: GitHub Pages (static files, free)
 ```
 
 - A single-page app in one `index.html` file with no build step and no framework.
+- **Live shared database:** reports, photos, comments and status changes are stored in Google Cloud Firestore. Every open copy of the app subscribes to the `issues` collection, so a report sent from one phone appears on every other screen within a second or two, with a "New report just came in" alert. The header shows **Live** when connected.
+- **Offline fallback:** if the database can't be reached, the app keeps working and saves to the browser's localStorage. The header then shows **This device**.
+- **Security rules** in Firestore only accept properly shaped tickets: required fields, a valid status, and size limits on reports and comments.
 - Floor plans are data: each school has a template (`spine`, `courtyard`, `L`, or a custom `seecs` layout drawn from a student's description) and a list of labs. Plans are generated from this data, so adding a building or swapping in a real layout means editing data, not drawing code.
 - Data model: an **issue** (school, floor, room, category, status, timestamps) holds a list of **reports** (name, text, urgency, photos, time).
-- Future work: a Node/Express or Firebase backend so reports are shared between devices, NUST login (LMS/Qalam), and email or SMS notifications to maintenance staff.
+- Future work: NUST login (LMS/Qalam) so only students and staff can post, photo storage in Firebase Storage, and email or SMS notifications to maintenance staff.
 
 ## Users and stakeholders
 
@@ -88,7 +96,7 @@ No installation is needed. Open `index.html` in any modern browser, or serve the
 npx serve .
 ```
 
-The app comes with sample reports so it can be explored. New reports are saved in your browser.
+The app comes with sample reports so it can be explored. When it can reach Firebase, reports are shared live with everyone; otherwise they are saved in your browser.
 
 ## Deployment
 
@@ -97,7 +105,7 @@ The app is a static site, so it can be deployed for free:
 - **GitHub Pages:** push the repo, then go to Settings → Pages → Deploy from branch → `main` / root.
 - **Netlify or Vercel:** import the GitHub repo; there is no build command, and the publish directory is `/`.
 
-CampusFix is deployed on GitHub Pages from the `main` branch. Every push to `main` updates the site within about a minute.
+CampusFix is deployed on GitHub Pages from the `main` branch. Every push to `main` updates the site within about a minute. The database is a free (Spark plan) Google Firebase project using Cloud Firestore in the asia-south1 (Mumbai) region.
 
 Live link: https://ibrahim-ak19.github.io/campusfix/
 
