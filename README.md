@@ -1,7 +1,5 @@
 # CampusFix: campus maintenance reporting for NUST
 
-CampusFix is a web app where students and staff report broken things on the NUST H-12 campus by tapping the exact room on a floor plan, adding photos and a comment. Reports go to an admin office inbox, duplicate reports are merged into one ticket, and an analytics page shows where problems keep coming back.
-
 **Live app:** https://ibrahim-ak19.github.io/campusfix/
 **Repository:** https://github.com/ibrahim-ak19/campusfix
 
@@ -11,9 +9,28 @@ CampusFix is a web app where students and staff report broken things on the NUST
 
 | Name | Registration no. | Role |
 |------|------------------|------|
-|Syed Ibrahim Ali Akbar 594250      |    Griup Lead              |      |
-| Muhammad Yousha Khalid     |     620504             |      |
-|      |                  |      |
+| Syed Ibrahim Ali Akbar | 594250 | Group Lead |
+| Muhammad Yousha Khalid | 620504 | Member |
+
+## Overview
+
+CampusFix is a web app for reporting broken things on the NUST H-12 campus. Instead of emailing an office and trying to explain where the problem is, you open the app, pick your school, tap the exact room on its floor plan, add a photo and a short description, and send it.
+
+Every report lands in an admin office inbox with the building, floor and room already filled in. If several people report the same problem in the same room, their reports are merged into one ticket, so the admin can see which problems affect the most people. Students can comment on issues, back them up with "me too", and confirm when something has actually been fixed. An analytics page shows which buildings and which kinds of problems come up most, and how long fixes take.
+
+The app is live and shared: a report sent from one phone shows up on every other open screen within a second or two.
+
+## Technologies used
+
+| Part | Technology |
+|------|------------|
+| Frontend | HTML5, CSS3, vanilla JavaScript (no framework, no build step) |
+| Graphics | Hand-drawn SVG for the campus, buildings, floor plans and 3D view; HTML Canvas for compressing photos |
+| Database | Google Firebase, Cloud Firestore (real-time sync between devices) |
+| Offline storage | Browser localStorage, used as a backup when the database can't be reached |
+| Hosting | GitHub Pages |
+| Version control | Git and GitHub |
+| Fonts | Sora and DM Sans (Google Fonts) |
 
 ## Introduction and motivation
 
@@ -88,15 +105,30 @@ Each report records school, floor, room, category, urgency, time reported and ti
 - average days to fix, per school
 - community activity: student comments, share posted anonymously, official replies, "me too"s, fixes confirmed, and issues reopened as still broken
 
-## Running it locally
+## Setup and run instructions
 
-No installation is needed. Open `index.html` in any modern browser, or serve the folder:
+**Easiest way:** open the live app at https://ibrahim-ak19.github.io/campusfix/ on any phone or laptop, or scan the QR code above. Nothing needs to be installed.
 
-```powershell
-npx serve .
-```
+**To run it on your own computer:**
 
-The app comes with sample reports so it can be explored. When it can reach Firebase, reports are shared live with everyone; otherwise they are saved in your browser.
+1. Download the code: click the green **Code** button on this page, then **Download ZIP**, and unzip it. Or clone it with Git:
+   ```
+   git clone https://github.com/ibrahim-ak19/campusfix.git
+   ```
+2. Open the `campusfix` folder and double-click `index.html`. It opens in your browser and works straight away.
+3. Optional: serve it from a local web server instead (needs Node.js installed):
+   ```
+   npx serve .
+   ```
+   Then open the address it prints, usually http://localhost:3000.
+
+**Using the app:**
+
+- Pick a school on the home page, choose a floor, tap a room, then press **Report a problem here**.
+- Press **Viewing as student** in the header to switch to the admin office view, where you can reply officially and change ticket status.
+- **Admin inbox → Reset demo data** (tap twice) puts the sample reports back for everyone.
+
+**Database:** the app is already connected to our Firebase project, so no setup is needed. If you want to use your own Firebase project instead, create one at console.firebase.google.com, add a Firestore database and a web app, and replace the `FB` config object near the top of the script in `index.html` with your own. When the app can't reach the database, the header shows **This device** and reports are saved in your browser only.
 
 ## Deployment
 
