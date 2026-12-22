@@ -269,6 +269,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 @media(max-width:860px){.issue-grid{grid-template-columns:minmax(0,1fr)}.issue-grid aside{position:static}}
 @media(max-width:960px){.dv{grid-template-columns:minmax(0,1fr)}#panel{position:static;max-height:none}.hint{margin-left:0;width:100%}}
 @media(max-width:600px){.dh{grid-template-columns:minmax(0,1fr)}.dbld{display:none}.seg{width:100%}.seg button{flex:1;padding:8px 6px}.score{text-align:left}nav{margin-left:0;width:100%}nav a{padding:8px 10px}}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#ffffff1c;color:#dfe7f5;white-space:nowrap;cursor:help}
+.live i{width:8px;height:8px;border-radius:50%;background:#9aa8c0}
+.live.on{color:#fff}.live.on i{background:#3ddc84;animation:lp 2s infinite}
+@keyframes lp{0%{box-shadow:0 0 0 0 #3ddc8499}70%{box-shadow:0 0 0 7px #3ddc8400}100%{box-shadow:0 0 0 0 #3ddc8400}}
 .skyw{overflow-x:auto;scrollbar-width:none}
 .skyw::-webkit-scrollbar{display:none}
 @media(max-width:700px){header{position:static}.skyw svg{min-width:760px}header .wrap{gap:6px}.role{min-height:36px;padding:4px 11px;font-size:13px}.hstats b{font-size:28px}}
@@ -298,6 +302,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <body>
 <header><div class="wrap">
   <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2C9.5 2 5 6.4 5 11.9 5 19 15 28 15 28s10-9 10-16.1C25 6.4 20.5 2 15 2Z" fill="#ff5a36"/><path d="M11 15.5l6.2-6.2a2.6 2.6 0 0 1 3.4 3.4l-6.2 6.2-3.8.4Z" fill="#fff"/></svg>CampusFix <small>NUST</small></a>
+  <span id="live" class="live" title="Connecting to the shared database"><i></i>Connecting</span>
   <nav>
     <a href="#" data-nav="home">Campus</a>
     <a href="#feed" data-nav="feed">Feed</a>
@@ -474,7 +479,33 @@ const roomById=id=>{const[dd,ff]=id.split('-');const d=D.find(x=>x.id===dd);retu
 
 /* ---------- state ---------- */
 const S={issues:[],voted:[],flagged:[],role:'student',dept:null,floor:0,room:null,form:false,draft:{cat:'',urg:'Medium',text:'',by:'',anon:false},photos:[],err:'',f:{dept:'',st:'active',cat:'',q:''},ff:{dept:'',sort:'latest'},cur:null,cdraft:{text:'',by:'',anon:true},cerr:'',last:''};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({issues:S.issues,voted:S.voted,flagged:S.flagged,role:S.role}));return true}catch(e){return false}};
+/* ---------- live sync: Firebase Firestore (falls back to this browser only) ---------- */
+const FB={apiKey:"AIzaSyCjd3QH4VFLzKIKKaiu2KQFun52OjpYbbw",authDomain:"campusfix-171d3.firebaseapp.com",projectId:"campusfix-171d3",storageBucket:"campusfix-171d3.firebasestorage.app",messagingSenderId:"860620249580",appId:"1:860620249580:web:eb8144cccc8f58632548c9"};
+const C={on:false,db:null,fs:null,sent:{},pending:false,quiet:true};
+function setLive(on,why){C.on=on;const el=$('#live');if(!el)return;el.classList.toggle('on',on);el.lastChild.textContent=on?'Live':'This device';el.title=on?'Connected: reports, comments and status changes are shared with everyone in real time':`Not connected${why?' ('+why+')':''}: reports are saved in this browser only`}
+function syncErr(e){console.warn('CampusFix sync:',e);if(C.on){setLive(false,e?.code||'error');toast('Lost connection to the shared database. Saving on this device for now.')}}
+function fit(i){let j=JSON.stringify(i);for(const r of i.reports){if(j.length<900000)break;if(r.photos?.length){r.photos=r.photos.slice(0,1);j=JSON.stringify(i)}}return j}
+function syncPush(){if(!C.on)return;const ids=new Set(S.issues.map(i=>i.id));
+ for(const i of S.issues){const j=fit(i);if(C.sent[i.id]!==j){C.sent[i.id]=j;C.fs.setDoc(C.fs.doc(C.db,'issues',i.id),JSON.parse(j)).catch(syncErr)}}
+ for(const id of Object.keys(C.sent))if(!ids.has(id)){delete C.sent[id];C.fs.deleteDoc(C.fs.doc(C.db,'issues',id)).catch(syncErr)}}
+function applyRemote(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'&&a.type!=='checkbox'&&a.type!=='radio'){C.pending=true;return}C.pending=false;if(location.hash!=='#game')refresh()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(C.pending)applyRemote()},60));
+async function connect(){
+ try{const base='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [app,fs]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-firestore.js')]);
+  C.fs=fs;C.db=fs.getFirestore(app.initializeApp(FB));let first=true;
+  fs.onSnapshot(fs.collection(C.db,'issues'),snap=>{
+   if(first){first=false;setLive(true);
+    if(snap.empty){S.issues=seed();for(const i of S.issues){i.comments=seedCm(i);i.confirms=0;i.reopened=0}C.sent={};save();refresh();return}}
+   if(snap.metadata.hasPendingWrites)return;
+   const before=S.issues.reduce((a,i)=>a+i.reports.length,0),list=snap.docs.map(d=>d.data()).filter(i=>roomById(i.room)).sort((a,b)=>b.at-a.at);
+   C.sent={};for(const i of list)C.sent[i.id]=JSON.stringify(i);
+   S.issues=list;try{localStorage.setItem(KEY,JSON.stringify({issues:S.issues,voted:S.voted,flagged:S.flagged,role:S.role}))}catch(_){}
+   const after=S.issues.reduce((a,i)=>a+i.reports.length,0);
+   if(after>before&&!C.quiet){let nw=null;for(const i of list)for(const r of i.reports)if(!nw||r.at>nw.r.at)nw={i,r};if(nw&&Date.now()-nw.r.at<60000)toast(`New report just came in: ${nw.i.roomName}, ${deptOf(nw.i.dept).code}`)}
+   C.quiet=false;applyRemote()},e=>{first=false;syncErr(e);setLive(false,e?.code||'error')});
+ }catch(e){console.warn('CampusFix: shared database unavailable, using this browser only',e);setLive(false,'offline')}}
+const save=()=>{syncPush();try{localStorage.setItem(KEY,JSON.stringify({issues:S.issues,voted:S.voted,flagged:S.flagged,role:S.role}));return true}catch(e){return false}};
 const BAD=/\b(idiot|stupid|dumb|moron|loser|shut up|crap|damn|bloody|kamina|kameena|ullu|gadha|gadhay|bewakoof|harami)\b/i;
 const NAMES=['Ayesha K.','Hamza R.','Fatima N.','Usman A.','Zainab M.','Bilal S.','Hira T.','Ali H.','Maryam J.','Saad Q.','Areeba F.','Taha I.'];
 const who=x=>x.anon||!x.by?'Anonymous':x.by;
@@ -520,7 +551,7 @@ function seed(){
  return out}
 
 /* ---------- photo handling ---------- */
-const shrink=file=>new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const m=900,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};im.src=fr.result};fr.readAsDataURL(file)});
+const shrink=file=>new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const m=760,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.62))};im.src=fr.result};fr.readAsDataURL(file)});
 const cam='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4Z" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="var(--mute)" stroke-width="1.6"/></svg>';
 const thumb=(src,cls='thumb')=>`<button class="${cls}" data-lb style="background:center/cover url('${src}')" aria-label="View photo"></button>`;
 
@@ -874,7 +905,7 @@ const start=data=>{
  for(const i of S.issues){const r=roomById(i.room);if(r.n!==i.roomName&&i.dept==='seecs')i.roomName=r.n;if(!i.comments)i.comments=i.sample?seedCm(i):[];i.confirms??=0;i.reopened??=0}
  save();
  if(data&&data.v){S.dept=data.dept;S.floor=data.floor|0;S.room=data.room;S.form=!!data.form;Object.assign(S.draft,data.draft||{});if(data.cur){S.cur=data.cur;Object.assign(S.cdraft,data.cdraft||{})}}
- route()};
+ route();connect()};
 window.claude?.hot?.snapshot?.(()=>({v:1,dept:S.dept,floor:S.floor,room:S.room,form:S.form,draft:S.draft,cur:S.cur,cdraft:S.cdraft}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
