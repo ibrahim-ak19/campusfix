@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFix NUST</title>
+<meta name="claude:search" content="CampusFix is a campus maintenance reporting app for NUST. Pick a school from an illustrated campus skyline, open its floor plans, tap a room such as a washroom, classroom or hallway, and report a problem with photos and a comment. Matching reports are grouped into one ticket in an admin office inbox, each issue has a community discussion with anonymous comments and official replies, and an analytics page charts issues by school, category and time. Like a facilities helpdesk or community issue tracker drawn on a building map.">
+<meta name="description" content="CampusFix: report broken things anywhere on NUST campus by tapping the room on a floor plan and adding a photo.">
+<meta name="theme-color" content="#0b2a5b">
+<meta property="og:title" content="CampusFix NUST">
+<meta property="og:description" content="Tap the room, snap the problem, track the fix. A campus maintenance reporting app for NUST.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M15 2C9.5 2 5 6.4 5 11.9 5 19 15 28 15 28s10-9 10-16.1C25 6.4 20.5 2 15 2Z' fill='%23ff5a36'/%3E%3Cpath d='M11 15.5l6.2-6.2a2.6 2.6 0 0 1 3.4 3.4l-6.2 6.2-3.8.4Z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e6f2fb,#0a1428);--ink:light-dark(#0f1b2d,#e6ecf5);--mute:light-dark(#4f5f78,#9aa8c0);
+--line:light-dark(#d3e2ef,#1d2b47);--card:light-dark(#ffffff,#111d36);--nav:light-dark(#0b2a5b,#071330);
+--acc:#ff5a36;--prog:#e89a0c;--ok:#1f9d6a;--bar:light-dark(#0b2a5b,#7aa2e8);
+--sky1:light-dark(#7cc4ee,#060d22);--sky2:light-dark(#e6f2fb,#1b2a52);--sun:light-dark(#ffd65a,#f3efd6);--cloud:light-dark(#ffffff,#26355c);
+--h1:light-dark(#a9c9da,#15233f);--h2:light-dark(#79a99a,#122437);--grass:light-dark(#93c977,#15301f);--path:light-dark(#f1e8d4,#28313f);
+--tree:light-dark(#3c8a4c,#1c4630);--tree2:light-dark(#5cae62,#285c3d);--trunk:light-dark(#8a5a3b,#3b2a20);
+--bf:light-dark(#f6f8fb,#2a3552);--bs:light-dark(#c2cad8,#18203a);--bt:light-dark(#ffffff,#3a4766);--win:light-dark(#5876a6,#ffcc66);--shadow:light-dark(rgba(20,40,30,.2),rgba(0,0,0,.45));
+--plan:light-dark(#f3f6fb,#0d1628);--grid:light-dark(#e2e8f2,#16213a);--slab:light-dark(#ffffff,#131d33);--wall:light-dark(#1b2a47,#a3b3cf);--lawn:light-dark(#d3eac3,#183022)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-cf=light]{color-scheme:light}:root[data-cf=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3vw,34px)}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.mute{color:var(--mute)}
+.scroll{overflow-x:auto}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:var(--nav);color:#fff}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px max(4vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 21px Sora,sans-serif}
+.logo small{font:600 13px "DM Sans",sans-serif;background:#ffffff22;padding:2px 9px;border-radius:99px}
+nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 13px;border-radius:10px;font-weight:500;color:#ffffffc4;min-height:44px;display:flex;align-items:center;gap:6px}
+nav a:hover{color:#fff}
+nav a[aria-current=page]{background:#ffffff1f;color:#fff}
+nav a b{background:var(--acc);color:#fff;font-size:13px;border-radius:99px;padding:0 7px;line-height:20px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:0;font:700 16px "DM Sans",sans-serif;cursor:pointer;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.hero{background:linear-gradient(var(--sky1),var(--sky2) 70%);padding-top:clamp(20px,3vw,36px)}
+.hero .txt{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.hero h1{font-size:clamp(36px,5vw,54px);color:light-dark(#0b2a5b,#fff)}
+.hero p{font-size:17px;max-width:560px;margin-top:8px;color:light-dark(#20385f,#c9d6ec)}
+.hstats{display:flex;gap:24px}
+.hstats b{display:block;font:800 34px/1 Sora,sans-serif;color:light-dark(#0b2a5b,#fff)}
+.hstats span{font-size:14px;color:light-dark(#20385f,#c9d6ec)}
+.hero svg{display:block;width:100%;max-width:1500px;margin:0 auto;height:auto}
+.bl .lift{transition:transform .2s}
+.bl:hover .lift,.bl:focus .lift{transform:translateY(-7px)}
+.bl{cursor:pointer;outline:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:16px;margin-top:20px}
+.card{display:block;text-decoration:none;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card .art{background:color-mix(in srgb,var(--dc) 18%,var(--card));height:150px;display:flex;align-items:flex-end;justify-content:center}
+.card .art svg{height:136px;width:auto}
+.card .meta{padding:14px 16px 16px}
+.card h3{font-size:22px;display:flex;align-items:center;gap:8px}
+.card h3 i{width:12px;height:12px;border-radius:4px;background:var(--dc)}
+.card p{font-size:15px;color:var(--mute);margin-top:4px}
+.card .row{display:flex;gap:14px;margin-top:10px;font-size:14px;font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.dhead{background:color-mix(in srgb,var(--dc) 80%,#000);color:#fff;padding-bottom:0}
+.dh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.dh h1{font-size:clamp(40px,6vw,60px)}
+.dh p{font-size:17px;opacity:.9;margin-top:6px;max-width:560px}
+.back{display:inline-flex;min-height:44px;align-items:center;text-decoration:none;font-weight:600;opacity:.85}
+.dstats{display:flex;gap:22px;margin:14px 0 22px;flex-wrap:wrap}
+.dstats b{font:800 26px Sora,sans-serif;display:block;line-height:1.1}
+.dstats span{font-size:14px;opacity:.85}
+.dbld{width:min(270px,38vw);height:auto;display:block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tab{min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font:600 15px "DM Sans",sans-serif;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab b{background:var(--acc);color:#fff;font-size:12px;border-radius:99px;padding:0 7px;line-height:19px}
+.hint{color:var(--mute);margin-left:auto;font-size:15px}
+.dv{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;margin-top:16px;align-items:start}
+.pwrap{background:var(--plan);border-radius:18px;border:1px solid var(--line);overflow-x:auto}
+.plan{display:block;width:100%;min-width:640px;height:auto;font-family:"DM Sans",sans-serif}
+.rm{cursor:pointer;stroke:var(--wall);stroke-width:2.5}
+.rm:hover{stroke:var(--acc);stroke-width:4}
+.rm:focus{outline:none;stroke:var(--acc);stroke-width:5}
+.pin{cursor:pointer}
+.pulse{animation:pl 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pl{from{transform:scale(1);opacity:.6}to{transform:scale(2.1);opacity:0}}
+#panel{background:var(--card);border-radius:18px;border:1px solid var(--line);padding:20px;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+#panel h3{font-size:24px}
+.kicker{font-size:14px;font-weight:600;color:var(--mute)}
+.iss{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 14px 12px;margin-top:12px;border:1px solid var(--line);border-left:5px solid var(--sc,var(--line));border-radius:14px;background:var(--card)}
+.iss.s-open{--sc:#ff5a36}.iss.s-progress{--sc:#e89a0c}.iss.s-fixed{--sc:#1f9d6a}
+.iss .ih{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mute);flex-wrap:wrap}
+.iss .ih .sl{color:var(--sc)}
+.iss p{font-size:16px;font-weight:600;line-height:1.35;margin-top:4px}
+.iss .by{font-size:13px;color:var(--mute);margin-top:4px}
+.iss .thumb,.iss .nophoto{width:58px;height:58px}
+.iss .actions{grid-column:1/-1;margin-top:4px}
+.iss .u{background:#ff5a36;color:#fff;border-radius:99px;padding:1px 8px}
+.thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;cursor:zoom-in;display:block;border:0;padding:0}
+.nophoto{width:64px;height:64px;border-radius:10px;background:var(--line);display:grid;place-items:center}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--line);margin:0 4px 4px 0}
+.st-open{background:#ff5a3624;color:light-dark(#c2340f,#ff8a6b)}
+.st-progress{background:#e89a0c29;color:light-dark(#8f5a00,#f5c25b)}
+.st-fixed{background:#1f9d6a24;color:light-dark(#127a50,#5fd3a0)}
+.u-Urgent{background:#ff5a36;color:#fff}
+.cnt{background:var(--ink);color:var(--bg)}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend,.lbl{font-weight:700;margin-bottom:8px;display:block;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:40px;padding:6px 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+textarea,input[type=text],input[type=search],select{width:100%;font:16px "DM Sans",sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;cursor:pointer;display:block;font-weight:600;background:var(--bg)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid var(--acc)}
+.pics{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pics div{position:relative}
+.pics img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}
+.pics button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid var(--card);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:700;line-height:1}
+.dup{background:color-mix(in srgb,var(--prog) 16%,var(--bg));border-radius:12px;padding:12px;margin-bottom:14px;font-size:15px}
+.err{color:light-dark(#c2340f,#ff8a6b);font-weight:600;margin-bottom:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.dashhead{background:var(--nav);color:#fff}
+.dashhead h1{font-size:clamp(30px,4.4vw,48px);max-width:900px}
+.dashhead p{opacity:.85;margin-top:8px;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:24px}
+.kpi{background:#ffffff14;border-radius:16px;padding:16px}
+.kpi b{font:800 clamp(32px,4vw,44px)/1.1 Sora,sans-serif;display:block}
+.kpi span{font-size:14px;opacity:.85}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px}
+.box{background:var(--card);border-radius:18px;padding:20px;border:1px solid var(--line)}
+.box h3{font-size:20px;margin-bottom:4px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.bar b{text-align:right}
+.track{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.track i{display:block;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
+.cols{display:flex;align-items:flex-end;gap:3px;height:170px;margin-top:14px;border-bottom:1.5px solid var(--line)}
+.cols i{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.hot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hot button{background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:0;min-height:44px}
+.hot b{font:800 24px Sora,sans-serif}
+.inbox{display:grid;gap:14px;margin-top:18px}
+.tk{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sc,var(--line));border-radius:16px;padding:16px 18px;display:grid;gap:10px}
+.tk.s-open{--sc:#ff5a36}.tk.s-progress{--sc:#e89a0c}.tk.s-fixed{--sc:#1f9d6a}
+.tk-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;align-items:flex-start}
+.tk-where{display:flex;gap:10px;align-items:center;min-width:0}
+.tk-where .ci{font-size:22px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--bg);flex:none}
+.tk-where b{display:block;font:700 17px/1.2 Sora,sans-serif}
+.tk-where span{font-size:14px;color:var(--mute)}
+.tk-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tk-tags .chip{margin:0}
+.pri{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;border:1.5px solid}
+.p-hi{color:light-dark(#c2340f,#ff8a6b)}.p-md{color:light-dark(#8f5a00,#f5c25b)}.p-lo{color:var(--mute)}
+.tk h3{font:600 18px/1.4 "DM Sans",sans-serif}
+.tk .facts{font-size:14px;color:var(--mute)}
+.tk .facts b{color:var(--ink)}
+.flagn{font-size:14px;font-weight:600;color:light-dark(#c2340f,#ff8a6b)}
+.more summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--bar);width:max-content}
+.tk-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:none;font:600 14px "DM Sans",sans-serif;color:var(--mute);padding:8px 13px;cursor:pointer;min-height:40px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg .sv-open[aria-pressed=true]{background:#ff5a36;color:#fff}
+.seg .sv-progress[aria-pressed=true]{background:#e89a0c;color:#1d1300}
+.seg .sv-fixed[aria-pressed=true]{background:#1f9d6a;color:#fff}
+.seg button[aria-pressed=false]:hover{color:var(--ink);background:var(--card)}
+.ibar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:14px}
+.grp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:20px;margin:14px 0 -2px}
+.grp b{font-size:15px;background:var(--line);border-radius:99px;padding:1px 9px}
+.grp span{font:400 14px "DM Sans",sans-serif;color:var(--mute)}
+.grp .dot{width:12px;height:12px;border-radius:50%;align-self:center}
+.dot.st-open{background:#ff5a36}.dot.st-progress{background:#e89a0c}.dot.st-fixed{background:#1f9d6a}
+.tk .gal{display:flex;gap:8px;flex-wrap:wrap}
+.tk .gal .thumb{width:84px;height:84px}
+.tk ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.tk li{font-size:15px;padding-left:12px;border-left:3px solid var(--line)}
+.tk li span{color:var(--mute);font-size:13px;display:block}
+.score{font:800 30px/1 Sora,sans-serif;text-align:right}
+.score small{display:block;font:600 13px "DM Sans",sans-serif;color:var(--mute)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-top:18px}
+.about h2{margin-bottom:10px}
+.about section{margin-top:40px}
+.about p{max-width:70ch;font-size:17px}
+.steps{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:14px}
+.steps div{flex:1 1 180px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.steps b{display:block;font:700 18px Sora,sans-serif;margin-bottom:4px}
+.arch{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.arch div{flex:1 1 200px;border-radius:16px;padding:16px;color:#fff}
+.arch em{font-style:normal;font-size:24px;color:var(--mute)}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
+.who div{border-top:4px solid var(--bar);background:var(--card);border-radius:0 0 16px 16px;padding:16px}
+footer{background:var(--nav);color:#ffffffbf;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;transition:transform .25s;max-width:calc(100vw - 32px)}
+#toast.on{transform:translateX(-50%) translateY(0)}
+#lb{position:fixed;inset:0;background:#000d;z-index:70;display:grid;place-items:center;padding:16px;cursor:zoom-out}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:90vh;border-radius:12px}
+.empty{padding:20px 0;color:var(--mute)}
+.dhead .chip{background:#ffffffeb;color:#0f1b2d}.dhead .u-Urgent{background:var(--acc);color:#fff}
+.role{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid #ffffff59;background:transparent;color:#fff;font:600 14px "DM Sans",sans-serif;cursor:pointer}
+#theme{display:inline-flex;align-items:center;gap:6px}
+.role[aria-pressed=true]{background:#fff;color:#0b2a5b;border-color:#fff}
+.post{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-decoration:none}
+.post:hover{border-color:var(--mute)}
+.post .ph{width:96px;height:96px;border-radius:12px;background:var(--line) center/cover;display:grid;place-items:center}
+.post h3{font-size:18px;margin:4px 0 2px}
+.meta2{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
+.thread{display:grid;gap:10px;margin-top:12px}
+.cm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cm.adm{border-color:var(--bar);background:color-mix(in srgb,var(--bar) 10%,var(--card))}
+.cm.sys{background:transparent;border-style:dashed;color:var(--mute);font-size:15px}
+.cm .who{font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cm .who span{font-weight:400;color:var(--mute);font-size:14px}
+.cm p{margin-top:4px}
+.badge{font-style:normal;font-size:12px;font-weight:700;background:var(--bar);color:var(--bg);padding:1px 8px;border-radius:99px}
+.tools{display:flex;gap:14px}
+.link{background:none;border:0;color:var(--mute);font:600 14px "DM Sans",sans-serif;cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline}
+.issue-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.issue-grid aside{position:sticky;top:76px;display:grid;gap:12px}
+.gal2{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:24px}
+.gal2 .thumb{width:100%;height:130px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer;margin-top:6px}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+.note{font-size:14px;color:var(--mute);margin-top:6px}
+.fixbox{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.steps2{display:flex;gap:4px;margin-top:10px}
+.steps2 div{flex:1;text-align:center;padding:8px 4px;border-radius:8px;background:var(--line);font-size:14px;font-weight:600}
+.steps2 .on{background:var(--ink);color:var(--bg)}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0 4px}
+.stats b{display:block;font:800 26px/1.1 Sora,sans-serif}
+.stats span{font-size:14px;color:var(--mute)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.fchip{min-height:40px;padding:6px 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "DM Sans",sans-serif;cursor:pointer}
+.fchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.heatkey{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.heatkey i{width:110px;height:12px;border-radius:6px;display:block}
+.s3{perspective:2200px;padding:calc(20px + var(--n)*125px) 16px 40px;overflow:hidden}
+.iso{position:relative;width:min(700px,84%);aspect-ratio:1000/620;margin:0 auto;transform-style:preserve-3d;transform:rotateX(55deg) rotateZ(-32deg)}
+.lvl{position:absolute;inset:0;transform:translateZ(calc(var(--z)*240px));transition:transform .35s,opacity .35s;background:var(--plan);border-radius:14px;box-shadow:0 40px 50px -24px #0008;opacity:.6;cursor:pointer;outline:2px solid var(--line)}
+.lvl.on{opacity:1;outline-color:var(--acc)}
+.lvl:hover{transform:translateZ(calc(var(--z)*240px + 26px));opacity:1}
+.lvl .plan{min-width:0;width:100%;height:100%}
+.ltag{position:absolute;left:0;top:-36px;font:700 20px Sora,sans-serif;background:var(--ink);color:var(--bg);padding:2px 12px;border-radius:99px}
+.drop{animation:dp .7s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center bottom}
+@keyframes dp{from{transform:translateY(-70px);opacity:0}to{transform:none;opacity:1}}
+.ripple{fill:none;stroke:var(--acc);stroke-width:3;animation:rp 1.2s ease-out 3;transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes rp{from{transform:scale(1);opacity:.9}to{transform:scale(3.4);opacity:0}}
+.drift{animation:dr 18s ease-in-out infinite alternate}
+@keyframes dr{to{transform:translateX(70px)}}
+.card .art{position:relative}
+.grade{position:absolute;top:10px;left:10px;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;color:#fff;font:800 24px/1 Sora,sans-serif}
+.grade small{font:600 10px "DM Sans",sans-serif;opacity:.9;margin-top:-6px}
+@media(max-width:860px){.issue-grid{grid-template-columns:minmax(0,1fr)}.issue-grid aside{position:static}}
+@media(max-width:960px){.dv{grid-template-columns:minmax(0,1fr)}#panel{position:static;max-height:none}.hint{margin-left:0;width:100%}}
+@media(max-width:600px){.dh{grid-template-columns:minmax(0,1fr)}.dbld{display:none}.seg{width:100%}.seg button{flex:1;padding:8px 6px}.score{text-align:left}nav{margin-left:0;width:100%}nav a{padding:8px 10px}}
+.skyw{overflow-x:auto;scrollbar-width:none}
+.skyw::-webkit-scrollbar{display:none}
+@media(max-width:700px){header{position:static}.skyw svg{min-width:760px}header .wrap{gap:6px}.role{min-height:36px;padding:4px 11px;font-size:13px}.hstats b{font-size:28px}}
+.gwrap{position:relative;background:var(--plan);border-radius:18px;border:1px solid var(--line);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.gwrap svg{display:block;width:100%;height:auto}
+.hud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:16px 0 12px}
+.hud b{font:800 30px/1 Sora,sans-serif}
+.hud span{font-size:14px;color:var(--mute);display:block}
+.tbar{flex:1 1 180px;height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--acc);width:100%}
+.gover{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 78%,transparent);text-align:center;padding:16px}
+.gover[hidden]{display:none}
+.gover h2{font-size:clamp(28px,5vw,44px)}
+.gover p{max-width:460px;margin:8px auto 16px;font-size:17px}
+.flt{cursor:pointer}
+.flt .ic{animation:pop .25s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.fx{font:800 34px Sora,sans-serif;animation:up .7s ease-out forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.promo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--nav);color:#fff;border-radius:20px;padding:clamp(18px,3vw,30px);margin-top:32px}
+.promo h3{font-size:clamp(22px,3vw,30px)}
+.promo p{opacity:.85;margin-top:6px}
+@media(max-width:600px){.promo{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2C9.5 2 5 6.4 5 11.9 5 19 15 28 15 28s10-9 10-16.1C25 6.4 20.5 2 15 2Z" fill="#ff5a36"/><path d="M11 15.5l6.2-6.2a2.6 2.6 0 0 1 3.4 3.4l-6.2 6.2-3.8.4Z" fill="#fff"/></svg>CampusFix <small>NUST</small></a>
+  <nav>
+    <a href="#" data-nav="home">Campus</a>
+    <a href="#feed" data-nav="feed">Feed</a>
+    <a href="#admin" data-nav="admin">Admin inbox <b id="navcount"></b></a>
+    <a href="#analytics" data-nav="analytics">Analytics</a>
+    <a href="#game" data-nav="game">Fix-it Rush</a>
+    <a href="#about" data-nav="about">About</a>
+  </nav>
+  <button class="role" id="theme" aria-label="Switch theme"></button>
+  <button class="role" id="role" aria-pressed="false" title="Switch between student and admin office view">Viewing as student</button>
+</div></header>
+
+<main>
+<div id="v-home"></div>
+<div id="v-dept" hidden></div>
+<div id="v-feed" hidden></div>
+<div id="v-issue" hidden></div>
+<div id="v-admin" hidden></div>
+<div id="v-game" hidden></div>
+<div id="v-analytics" hidden></div>
+<div id="v-about" class="about" hidden>
+  <section class="band dashhead"><div class="wrap">
+    <h1>Broken things get fixed faster when reporting takes ten seconds</h1>
+    <p>CampusFix lets anyone at NUST point at the exact room on a floor plan, snap a photo and send it straight to the admin office.</p>
+  </div></section>
+  <div class="band"><div class="wrap">
+    <section style="margin-top:0">
+      <h2>Why we built it</h2>
+      <p>Leaking taps, dead lights and broken chairs often stay that way for weeks because reporting them means finding the right office, writing an email, and explaining where the problem is. Many people notice the same fault but nobody reports it, or ten people report it separately. CampusFix makes the location part automatic, groups duplicate reports, and gives the administration data on where problems keep coming back.</p>
+    </section>
+    <section>
+      <h2>How a report travels</h2>
+      <div class="steps">
+        <div><b>Pick a school</b>Tap a building on the campus skyline or a school card.</div>
+        <div><b>Tap the room</b>Choose the floor, then the washroom, classroom, lab or hallway on the plan.</div>
+        <div><b>Snap and describe</b>Add photos, pick a category and urgency, write what is wrong.</div>
+        <div><b>Admin acts</b>The report lands in the admin inbox. Duplicates are merged into one ticket that tracks every report.</div>
+        <div><b>Track until fixed</b>Status moves from Reported to In progress to Fixed, visible on the floor plan.</div>
+        <div><b>Community checks</b>Others comment, back it with “Me too”, confirm the fix or reopen it if it’s still broken.</div>
+      </div>
+    </section>
+    <section>
+      <h2>A community, with anonymous posting</h2>
+      <p>Every issue has its own discussion where students add details and the admin office posts official replies, marked with a badge. Anyone can post anonymously, because people are often reluctant to put their name on a complaint. To keep it respectful, comments pass a word filter, anyone can report a comment, and the admin office can remove it. Photos should show the problem, not people. In the full version, users sign in with their NUST email, so anonymous posts are hidden from other students but still traceable by the admin office if they are abused.</p>
+    </section>
+    <section>
+      <h2>Who uses it</h2>
+      <div class="who">
+        <div><b>Students and faculty</b><p class="mute">Report problems, add photos, back up an existing report with “Me too”.</p></div>
+        <div><b>Admin office</b><p class="mute">Receives the inbox, sorted by how many people reported each issue and how urgent it is; assigns and updates status.</p></div>
+        <div><b>Maintenance staff</b><p class="mute">Sees exactly which room and what the fault looks like before walking over.</p></div>
+        <div><b>University management</b><p class="mute">Uses the analytics to plan repairs, budgets and contracts per school.</p></div>
+      </div>
+    </section>
+    <section>
+      <h2>Architecture</h2>
+      <div class="arch">
+        <div style="background:#2563eb"><b>Interface</b><br>HTML, CSS and hand-drawn SVG buildings and floor plans</div><em>→</em>
+        <div style="background:#0b2a5b"><b>App logic</b><br>JavaScript: routing, duplicate grouping, photo compression, analytics</div><em>→</em>
+        <div style="background:#ff5a36"><b>Storage</b><br>Browser storage in this version; swappable for a REST API and database</div>
+      </div>
+    </section>
+    <section>
+      <h2>Data analytics</h2>
+      <p>Every report records school, floor, room, category, urgency, time reported and time fixed. The Analytics page turns that into issues per school, most common categories, a 30-day trend, average time to fix and the rooms that break most often.</p>
+    </section>
+  </div></div>
+</div>
+</main>
+
+<footer class="band"><div class="wrap">
+  <span>CampusFix, a student project for NUST H-12, Islamabad.</span>
+  <span>Floor plans are illustrative, not official building plans.</span>
+</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="lb" hidden><img alt="Report photo enlarged"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hsh=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const DAY=864e5,KEY='campusfix.v1';
+
+const D=[
+ {id:'seecs',code:'SEECS',name:'School of Electrical Engineering & Computer Science',color:'#2563eb',roof:'seecs',tpl:'seecs',floors:2,labs:['Embedded Systems Lab','Electronics Lab','Computer Lab 1','Computer Lab 2']},
+ {id:'smme',code:'SMME',name:'School of Mechanical & Manufacturing Engineering',color:'#ea580c',roof:'saw',tpl:'L',floors:3,labs:['CAD/CAM Lab','Fluid Mechanics Lab','Machine Workshop','Thermodynamics Lab','Mechatronics Lab']},
+ {id:'scme',code:'SCME',name:'School of Chemical & Materials Engineering',color:'#0d9488',roof:'chimney',tpl:'courtyard',floors:3,labs:['Chemistry Lab','Materials Lab','Polymer Lab','Process Control Lab']},
+ {id:'nbs',code:'NBS',name:'NUST Business School',color:'#be123c',roof:'columns',tpl:'courtyard',floors:3,labs:['Trading Room','Case Study Room','Computer Lab','Incubation Space']},
+ {id:'s3h',code:'S3H',name:'School of Social Sciences & Humanities',color:'#ca8a04',roof:'arch',tpl:'spine',floors:3,labs:['Language Lab','Media Studio','Psychology Lab','Debate Room']},
+ {id:'sada',code:'SADA',name:'School of Art, Design & Architecture',color:'#db2777',roof:'slant',tpl:'L',floors:3,labs:['Design Studio A','Design Studio B','Model Workshop','Print Lab']},
+ {id:'sns',code:'SNS',name:'School of Natural Sciences',color:'#6d28d9',roof:'dome',tpl:'spine',floors:3,labs:['Physics Lab','Maths Computing Lab','Optics Lab','Chemistry Lab']},
+ {id:'nice',code:'NICE',name:'NUST Institute of Civil Engineering',color:'#475569',roof:'gable',tpl:'courtyard',floors:3,labs:['Structures Lab','Geotech Lab','Hydraulics Lab','Surveying Lab','Concrete Lab']}
+];
+const FL=['Ground floor','1st floor','2nd floor','3rd floor'];
+const T={class:['Classroom','#e7eefc','#1f2a44'],hall:['Lecture hall','#dae4fb','#1c2b4d'],lab:['Lab','#e0f2ee','#163631'],office:['Office','#f4efe4','#332e27'],conf:['Meeting room','#f4efe4','#332e27'],wcm:['Men’s washroom','#dcEff9','#14314a'],wcf:['Women’s washroom','#f7e3ee','#3a1d30'],stairs:['Stairs','#e9eaee','#262830'],lift:['Lift','#e9eaee','#262830'],lobby:['Lobby','#fcefdc','#3a2d1b'],cafe:['Café','#fde5df','#3b221f'],kiosk:['Kiosk','#fff0d1','#3a2f17'],prayer:['Prayer room','#ebeedd','#2c3021'],read:['Reading room','#eee6f6','#2e2437'],way:['Hallway','#fbfbf8','#1b2131']};
+const CATS=['Plumbing','Electrical','Furniture','AC & fans','Wi-Fi & IT','Cleanliness','Other'];
+const URG=['Low','Medium','Urgent'];
+const ST={open:'Reported',progress:'In progress',fixed:'Fixed'};
+const STC={open:'var(--acc)',progress:'var(--prog)',fixed:'var(--ok)'};
+
+/* ---------- buildings ---------- */
+const box=(x,w,h,dx,dy,top=true)=>`<path d="M${x+w} 0L${x+w+dx} ${-dy}V${-h-dy}L${x+w} ${-h}Z" fill="var(--bs)"/>`+(top?`<path d="M${x} ${-h}L${x+dx} ${-h-dy}H${x+w+dx}L${x+w} ${-h}Z" fill="var(--bt)"/>`:'')+`<rect x="${x}" y="${-h}" width="${w}" height="${h}" fill="var(--bf)"/>`;
+function wins(x,w,h,fl,top=10,skip=true){let s='';const cols=Math.max(2,Math.floor(w/20)),cw=w/cols,rh=(h-top)/fl,wh=Math.min(rh*.48,15);for(let r=0;r<fl;r++)for(let c=0;c<cols;c++){if(skip&&r===fl-1&&Math.abs(c-(cols-1)/2)<1)continue;s+=`<rect x="${(x+c*cw+cw*.27).toFixed(1)}" y="${(-h+top+r*rh+(rh-wh)/2).toFixed(1)}" width="${(cw*.46).toFixed(1)}" height="${wh.toFixed(1)}" rx="1.5" fill="var(--win)"/>`}return s}
+function bld(d){
+ const c=d.color,k=d.roof;let w,h,s='',ex=0;
+ const shadow=(w,h,dx,dy)=>`<path d="M-4 3H${w}L${w+dx} ${-dy}L${w+dx+h*.55} ${-dy+5}L${w+h*.5} 12H-4Z" fill="var(--shadow)"/>`;
+ const door=(w)=>`<rect x="${w/2-11}" y="-24" width="22" height="24" fill="${c}"/>`;
+ if(k==='tower'){w=120;h=100;const dx=w*.26,dy=w*.13,tx=8,tw=58,th=178;
+  s=shadow(w,h,dx,dy)+box(0,w,h,dx,dy)+wins(70,48,h,4,10,false)+`<rect x="0" y="${-h}" width="${w}" height="5" fill="${c}"/>`+box(tx,tw,th,15,8);
+  for(let i=0;i<4;i++)s+=`<rect x="${tx+6+i*12.6}" y="${-th+14}" width="8.5" height="${th-44}" fill="var(--win)"/>`;
+  s+=`<rect x="${tx}" y="${-th}" width="${tw}" height="7" fill="${c}"/><path d="M${tx+tw/2+7} ${-th-4}V${-th-30}" stroke="${c}" stroke-width="3"/><circle cx="${tx+tw/2+7}" cy="${-th-31}" r="3.5" fill="${c}"/><rect x="${tx+16}" y="-26" width="26" height="26" fill="${c}"/>`;
+  return{s,W:w+dx,H:th+36}}
+ if(k==='seecs'){w=210;h=74;const dx=w*.2,dy=w*.1,gx=72,gw=58,gh=h+18;
+  s=shadow(w,h,dx,dy)+box(0,w,h,dx,dy)+wins(0,gx,h,2,10,false)+wins(gx+gw,w-gx-gw,h,2,10,false)+`<rect x="0" y="${-h}" width="${w}" height="5" fill="${c}"/>`;
+  s+=`<rect x="${gx}" y="${-gh}" width="${gw}" height="${gh}" fill="var(--bt)"/><rect x="${gx+5}" y="${-gh+8}" width="${gw-10}" height="${gh-8}" fill="var(--win)"/><path d="M${gx+5+(gw-10)/3} ${-gh+8}V0M${gx+5+(gw-10)*2/3} ${-gh+8}V0M${gx+5} ${-gh/2}H${gx+gw-5}" stroke="var(--bt)" stroke-width="2"/><rect x="${gx-6}" y="-34" width="${gw+12}" height="6" fill="${c}"/><rect x="${gx+gw/2-14}" y="-26" width="28" height="26" fill="${c}"/><path d="M${gx+gw/2} -26V0" stroke="#fff8" stroke-width="1.5"/><rect x="${gx}" y="${-gh}" width="${gw}" height="6" fill="${c}"/>`;
+  return{s,W:w+dx,H:gh+dy+4}}
+ w={saw:165,chimney:140,columns:150,arch:146,slant:140,dome:134,gable:134}[k];h={saw:86,chimney:98,columns:100,arch:112,slant:120,dome:100,gable:94}[k];
+ const dx=w*.26,dy=w*.13,fl=k==='slant'?4:3;s=shadow(w,h,dx,dy);
+ if(k==='saw'){s+=box(0,w,h,dx,dy)+wins(0,w,h,fl,8);const n=5,t=w/n;for(let i=0;i<n;i++)s+=`<path d="M${i*t} ${-h}V${-h-24}L${(i+1)*t} ${-h}Z" fill="${c}"/><path d="M${i*t+2} ${-h-3}V${-h-20}" stroke="var(--win)" stroke-width="3"/>`;s+=`<rect x="${w/2-20}" y="-36" width="40" height="36" fill="${c}"/><path d="M${w/2-20} -24H${w/2+20}M${w/2-20} -12H${w/2+20}" stroke="#0003" stroke-width="2"/>`;ex=24}
+ if(k==='chimney'){s+=`<rect x="${w*.6}" y="${-h-dy*.5-58}" width="13" height="${58+dy*.5}" fill="var(--bt)"/><rect x="${w*.6}" y="${-h-dy*.5-50}" width="13" height="8" fill="${c}"/><rect x="${w*.8}" y="${-h-dy*.5-42}" width="11" height="${42+dy*.5}" fill="var(--bt)"/><rect x="${w*.8}" y="${-h-dy*.5-36}" width="11" height="7" fill="${c}"/>`+box(0,w,h,dx,dy)+wins(0,w,h,fl)+`<rect x="0" y="${-h}" width="${w}" height="6" fill="${c}"/>`+door(w);ex=64}
+ if(k==='columns'){s+=box(0,w,h,dx,dy)+`<rect x="10" y="${-h+16}" width="${w-20}" height="${h-16}" fill="var(--bs)"/>`+wins(14,w-28,h-16,fl,4,false);for(let i=0;i<6;i++)s+=`<rect x="${14+i*(w-36)/5}" y="${-h+16}" width="8" height="${h-16}" fill="var(--bt)"/>`;s+=`<path d="M-6 ${-h}L${w/2} ${-h-30}L${w+6} ${-h}Z" fill="var(--bt)"/><path d="M14 ${-h-3}L${w/2} ${-h-23}L${w-14} ${-h-3}Z" fill="${c}" opacity=".85"/><rect x="-6" y="${-h}" width="${w+12}" height="9" fill="${c}"/><rect x="-8" y="-5" width="${w+16}" height="5" fill="var(--bs)"/>`;ex=30}
+ if(k==='arch'){s+=box(0,w,h,dx,dy)+wins(0,w,h,fl,10,false)+`<rect x="0" y="${-h}" width="${w}" height="6" fill="${c}"/><path d="M${w/2-26} 0V-42A26 26 0 0 1 ${w/2+26} -42V0Z" fill="${c}"/><path d="M${w/2-17} 0V-40A17 17 0 0 1 ${w/2+17} -40V0Z" fill="var(--win)"/>`}
+ if(k==='slant'){const hl=h*.66;s+=`<path d="M${w} 0L${w+dx} ${-dy}V${-h-dy}L${w} ${-h}Z" fill="var(--bs)"/><path d="M0 ${-hl}L${dx} ${-hl-dy}L${w+dx} ${-h-dy}L${w} ${-h}Z" fill="var(--bt)"/><path d="M0 0V${-hl}L${w} ${-h}V0Z" fill="var(--bf)"/><path d="M0 ${-hl}L${w} ${-h}V${-h+8}L0 ${-hl+8}Z" fill="${c}"/>`+wins(0,w,hl,3,12)+`<path d="M${w*.55} ${-h*.9}L${w*.92} ${-h*.97}V${-hl-6}H${w*.55}Z" fill="var(--win)"/>`+door(w)}
+ if(k==='dome'){const cx=w/2+dx/2,cy=-h-dy/2;s+=box(0,w,h,dx,dy)+wins(0,w,h,fl)+`<rect x="0" y="${-h}" width="${w}" height="6" fill="${c}"/><path d="M${cx-34} ${cy}A34 34 0 0 1 ${cx+34} ${cy}Z" fill="${c}"/><path d="M${cx-26} ${cy-4}A26 26 0 0 1 ${cx-6} ${cy-25}" stroke="#fff6" stroke-width="4" fill="none"/><rect x="${cx+2}" y="${cy-30}" width="6" height="28" fill="var(--win)"/>`+door(w);ex=36+dy/2}
+ if(k==='gable'){s+=box(0,w,h,dx,dy,false)+wins(0,w,h,fl)+`<path d="M${w/2} ${-h-38}L${w/2+dx} ${-h-38-dy}L${w+dx+3} ${-h-dy}L${w+4} ${-h}Z" fill="${c}"/><path d="M${w/2} ${-h-38}L${w/2+dx} ${-h-38-dy}L${w+dx+3} ${-h-dy}L${w+4} ${-h}Z" fill="#000" opacity=".25"/><path d="M-4 ${-h}L${w/2} ${-h-38}L${w+4} ${-h}Z" fill="${c}"/><circle cx="${w/2}" cy="${-h-15}" r="7" fill="var(--win)"/>`+door(w);ex=38}
+ return{s,W:w+dx,H:h+dy+ex}}
+const bsvg=(d,cls='',pad=14)=>{const b=bld(d);return`<svg class="${cls}" viewBox="${-pad} ${-(b.H+pad)} ${b.W+pad*2+30} ${b.H+pad+14}" aria-hidden="true">${b.s}</svg>`};
+
+/* ---------- floor plans ---------- */
+const PC={};
+function getFloor(d,f){const key=d.id+f;if(PC[key])return PC[key];
+ const r=rng(hsh(key)),top=f===d.floors-1,it=(t,w=1,n)=>({t,w,n});let li=f*2;
+ const lab=()=>it('lab',1.4,d.labs[(li++)%d.labs.length]),cls=()=>it('class',1),off=()=>it('office',.9,top?'HOD Office':'Faculty Offices'),mix=()=>r()<.35?lab():cls();
+ let strips=[],way,decor='',outline,wl,over='';
+ if(d.tpl==='seecs'){
+  strips=[{x:40,y:40,w:260,h:540,dir:'v',door:'e',items:[lab(),lab()].map((x,j)=>({...x,n:d.labs[f*2+j]}))},
+   {x:300,y:40,w:70,h:220,dir:'v',door:'e',items:[f===0?it('wcf',1,'Ladies'):it('wcm',1,'Gents (L)'),it('stairs',1.4,'Left stairs')]},
+   {x:370,y:40,w:140,h:540,dir:'h',door:null,items:[it('lobby',1,f===0?'Entrance Lounge':'Upper Lounge')]},
+   {x:510,y:40,w:70,h:220,dir:'v',door:'w',items:[it('wcm',1,f===0?'Gents':'Gents (R)'),it('stairs',1.4,'Right stairs')]},
+   {x:660,y:40,w:300,h:240,dir:'h',door:'s',items:[cls(),cls(),cls()]},
+   {x:660,y:340,w:300,h:240,dir:'h',door:'n',items:[cls(),cls(),cls()]}];
+  if(f===0)strips.push({x:580,y:40,w:80,h:100,dir:'h',door:'s',items:[it('kiosk',1,'Khaapa')]});
+  way=f===0?'M580 140H660V280H960V340H660V580H580Z':'M580 40H660V280H960V340H660V580H580Z';wl=[620,175];outline='M40 40H960V580H40Z';
+  decor=f===0?`<rect x="400" y="580" width="80" height="40" fill="var(--path)"/>`:'';
+  if(f===0)over=`<rect x="400" y="575" width="80" height="10" style="fill:light-dark(${T.lobby[1]},${T.lobby[2]})"/><path d="M400 580A40 40 0 0 1 440 540V580M480 580A40 40 0 0 0 440 540" fill="none" stroke="var(--wall)" stroke-width="1.6"/><text x="440" y="612" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Main entrance (double doors)</text>`}
+ else if(d.tpl==='spine'){
+  strips=[{x:40,y:40,w:920,h:220,dir:'h',door:'s',items:[it('stairs',.55,'Stairs A'),mix(),cls(),cls(),it('wcm',.6),it('wcf',.6),mix(),cls(),it('stairs',.55,'Stairs B')]},
+   {x:40,y:330,w:920,h:250,dir:'h',door:'n',items:f===0?[it('lobby',2.2,'Main Lobby'),it('office',1,'Admin Office'),it('lift',.45),it('cafe',1.5,'Café'),it('prayer',.8,'Prayer Room')]:[lab(),f===1?it('hall',1.5,'Lecture Hall'):cls(),it('lift',.45),cls(),lab(),top?it('conf',.9,'Conference Room'):off()]}];
+  way='M40 260H960V330H40Z';wl=[500,300];outline='M40 40H960V580H40Z'}
+ else if(d.tpl==='courtyard'){
+  strips=[{x:40,y:40,w:920,h:150,dir:'h',door:'s',items:[it('stairs',.6,'Stairs A'),cls(),cls(),mix(),it('wcm',.6),it('wcf',.6),cls(),cls(),it('stairs',.6,'Stairs B')]},
+   {x:40,y:460,w:920,h:120,dir:'h',door:'n',items:f===0?[it('lobby',2,'Main Lobby'),it('lift',.4),it('cafe',1.4,'Café'),it('office',1,'Admin Office')]:[lab(),it('lift',.4),cls(),lab(),off()]},
+   {x:40,y:190,w:150,h:270,dir:'v',door:'e',items:f===0?[it('prayer',1,'Prayer Room'),it('office',1,'Student Affairs')]:[off(),lab()]},
+   {x:810,y:190,w:150,h:270,dir:'v',door:'w',items:f===0?[it('read',1.3,'Reading Room'),it('conf',1,'Seminar Room')]:[lab(),cls()]}];
+  way='M190 190H810V460H190ZM240 240V410H760V240Z';wl=[500,219];outline='M40 40H960V580H40Z';
+  decor=`<rect x="240" y="240" width="520" height="170" fill="var(--lawn)"/><path d="M300 325H700" stroke="var(--slab)" stroke-width="14" stroke-linecap="round"/><circle cx="500" cy="325" r="26" fill="var(--slab)"/><circle cx="500" cy="325" r="15" fill="#7cc4ee"/>${[290,380,620,710].map(x=>`<circle cx="${x}" cy="280" r="17" fill="var(--tree)"/><circle cx="${x}" cy="372" r="15" fill="var(--tree2)"/>`).join('')}<text x="500" y="375" text-anchor="middle" font-size="14" fill="var(--mute)">Courtyard</text>`}
+ else{
+  strips=[{x:40,y:40,w:920,h:190,dir:'h',door:'s',items:[it('stairs',.55,'Stairs A'),cls(),cls(),lab(),it('wcm',.55),it('wcf',.55),cls(),mix(),off(),it('stairs',.55,'Stairs B')]},
+   {x:40,y:290,w:180,h:290,dir:'v',door:'e',items:f===0?[it('lobby',1.5,'Main Lobby'),it('cafe',1,'Café')]:[lab(),cls()]},
+   {x:280,y:290,w:250,h:290,dir:'v',door:'w',items:[top?it('conf',1,'Conference Room'):cls(),it('lift',.4),f===0?it('prayer',.8,'Prayer Room'):lab()]}];
+  way='M40 230H960V290H280V580H220V290H40Z';wl=[640,264];outline='M40 40H960V290H530V580H40Z';
+  decor=`<rect x="560" y="320" width="400" height="260" rx="24" fill="var(--lawn)"/><path d="M560 450C660 420 820 480 960 440" stroke="var(--slab)" stroke-width="12" fill="none"/>${[[620,370],[720,520],[850,370],[920,520],[790,410]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="20" fill="var(--tree)"/><circle cx="${x-6}" cy="${y-6}" r="11" fill="var(--tree2)"/>`).join('')}<text x="760" y="560" text-anchor="middle" font-size="14" fill="var(--mute)">Lawn</text>`}
+ const rooms=[];let cn=0,i=0;
+ for(const s of strips){const tot=s.items.reduce((a,b)=>a+b.w,0);let p=0;
+  for(const t of s.items){const len=(s.dir==='h'?s.w:s.h)*t.w/tot;const R=s.dir==='h'?{x:s.x+p,y:s.y,w:len,h:s.h}:{x:s.x,y:s.y+p,w:s.w,h:len};p+=len;
+   let n=t.n;if(t.t==='class')n=d.tpl==='seecs'?`CR-${f*6+(++cn)}`:`CR-${f===0?'G':f}${String(++cn).padStart(2,'0')}`;if(t.t==='wcm'&&!n)n='Washroom (M)';if(t.t==='wcf'&&!n)n='Washroom (F)';if(t.t==='lift')n='Lift';
+   rooms.push({...R,id:`${d.id}-${f}-${i++}`,t:t.t,n,door:s.door,p:`M${R.x} ${R.y}h${R.w}v${R.h}h${-R.w}Z`,lx:R.x+R.w/2,ly:R.y+R.h/2})}}
+ if(d.tpl==='seecs'){const lo=rooms.find(r=>r.t==='lobby');Object.assign(lo,{p:'M370 40H510V260H580V580H300V260H370Z',lx:440,ly:420});rooms[0].dpos=290}
+ rooms.push({id:`${d.id}-${f}-hall`,t:'way',n:'Hallway',p:way,lx:wl[0],ly:wl[1],way:true,...(d.tpl==='seecs'?{px:620,py:230}:{})});
+ return PC[key]={rooms,outline,decor,over}}
+const roomById=id=>{const[dd,ff]=id.split('-');const d=D.find(x=>x.id===dd);return d&&getFloor(d,+ff).rooms.find(r=>r.id===id)};
+
+/* ---------- state ---------- */
+const S={issues:[],voted:[],flagged:[],role:'student',dept:null,floor:0,room:null,form:false,draft:{cat:'',urg:'Medium',text:'',by:'',anon:false},photos:[],err:'',f:{dept:'',st:'active',cat:'',q:''},ff:{dept:'',sort:'latest'},cur:null,cdraft:{text:'',by:'',anon:true},cerr:'',last:''};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({issues:S.issues,voted:S.voted,flagged:S.flagged,role:S.role}));return true}catch(e){return false}};
+const BAD=/\b(idiot|stupid|dumb|moron|loser|shut up|crap|damn|bloody|kamina|kameena|ullu|gadha|gadhay|bewakoof|harami)\b/i;
+const NAMES=['Ayesha K.','Hamza R.','Fatima N.','Usman A.','Zainab M.','Bilal S.','Hira T.','Ali H.','Maryam J.','Saad Q.','Areeba F.','Taha I.'];
+const who=x=>x.anon||!x.by?'Anonymous':x.by;
+const lastAct=i=>Math.max(i.at,i.fixedAt||0,...i.reports.map(r=>r.at),...(i.comments||[]).map(c=>c.at));
+const realCm=i=>(i.comments||[]).filter(c=>!c.sys&&!c.hidden);
+function seedCm(i){
+ const r=rng(hsh(i.id+'c')),now=Date.now(),out=[];
+ const L=['Same here, noticed it yesterday too','Can confirm, still like this today','This has been happening since last semester','Please fix this before exams','Thanks for posting, I was about to report it','It’s worse in the afternoon'];
+ const n=Math.floor(r()*3)+(i.reports.length>2?1:0);
+ for(let k=0;k<n;k++){const anon=r()<.45;out.push({id:i.id+'c'+k,by:anon?'':NAMES[Math.floor(r()*NAMES.length)],anon,text:L[Math.floor(r()*L.length)],at:Math.min(now-6e5,i.at+(k+1)*r()*DAY*.6),flags:0})}
+ if(i.status!=='open'){const P=['Maintenance team informed, a technician has been assigned.','Parts ordered, should be done in 2 to 3 days.','Assigned to the campus works team, visiting tomorrow morning.'];
+  out.push({id:i.id+'ca',admin:true,by:'Admin office',text:i.status==='fixed'?'Fixed today. Please confirm it works, or press “Still broken” if it doesn’t.':P[Math.floor(r()*P.length)],at:i.status==='fixed'?i.fixedAt:Math.min(now-3e5,i.at+DAY*.7),flags:0})}
+ return out.sort((a,b)=>a.at-b.at)}
+const active=i=>i.status!=='fixed';
+const nrep=i=>i.reports.length+(i.votes||0);
+const allPhotos=i=>i.reports.flatMap(r=>r.photos||[]);
+const urgIdx=i=>Math.max(...i.reports.map(r=>URG.indexOf(r.urg)));
+const prio=i=>nrep(i)*2+urgIdx(i)*3+Math.min(10,(Date.now()-i.at)/DAY);
+const ago=ms=>{const m=(Date.now()-ms)/6e4;if(m<1)return'just now';if(m<60)return`${Math.round(m)} min ago`;const h=m/60;if(h<24)return`${Math.round(h)} h ago`;const d=Math.round(h/24);return d===1?'yesterday':`${d} days ago`};
+const deptOf=id=>D.find(d=>d.id===id);
+
+function seed(){
+ const r=rng(11),now=Date.now(),out=[];
+ const names=NAMES;
+ const TX={'Plumbing':['Tap keeps running and the floor is flooded','Flush not working in the second stall','Sink drain is blocked, water standing','Water cooler leaking near the door'],
+ 'Electrical':['Two tube lights flickering since Monday','Socket near the window sparks when plugged in','Half the lights are out','Switchboard cover broken, wires exposed'],
+ 'Furniture':['Three chairs in the back row have broken armrests','Desk wobbles badly','Whiteboard is coming off the wall','Door handle came off'],
+ 'AC & fans':['AC drips water onto the desks','Ceiling fan makes a loud grinding noise','AC not cooling at all in the afternoon','Fan regulator broken, stuck on full speed'],
+ 'Wi-Fi & IT':['Wi-Fi drops every few minutes here','Projector shows a yellow tint','HDMI cable at the podium is broken','Lab PCs 12 to 15 won’t boot'],
+ 'Cleanliness':['Bins overflowing since morning','Floor not mopped, very muddy after rain','Soap dispensers empty','Strong smell, needs cleaning'],
+ 'Other':['Window latch broken, won’t close','Notice board glass cracked','Ceiling tile hanging loose']};
+ const catFor=t=>{const x=r();if(t==='wcm'||t==='wcf')return x<.6?'Plumbing':'Cleanliness';if(t==='lab')return x<.4?'Wi-Fi & IT':x<.75?'Electrical':'AC & fans';if(t==='class'||t==='hall')return x<.3?'Furniture':x<.55?'AC & fans':x<.8?'Wi-Fi & IT':'Electrical';if(t==='way')return x<.5?'Electrical':x<.8?'Cleanliness':'Other';if(t==='cafe')return x<.6?'Cleanliness':'Plumbing';const o=['Electrical','Furniture','AC & fans','Wi-Fi & IT','Other'];return o[Math.floor(x*o.length)]};
+ const W=[0,0,0,1,1,1,2,3,4,5,6,7,7];
+ for(let k=0;k<44;k++){
+  const d=D[W[Math.floor(r()*W.length)]],f=Math.floor(r()*d.floors),rs=getFloor(d,f).rooms.filter(x=>x.t!=='stairs'&&x.t!=='lift');
+  const wc=rs.filter(x=>x.t==='wcm'||x.t==='wcf');const room=r()<.33&&wc.length?wc[Math.floor(r()*wc.length)]:rs[Math.floor(r()*rs.length)];
+  const cat=catFor(room.t);if(out.some(i=>i.room===room.id&&i.cat===cat))continue;
+  const age=r()*30*DAY,at=now-age,p=r();let status='open',fixedAt=null;
+  if(age>3*DAY&&p<.6){status='fixed';fixedAt=Math.min(now-DAY*.2,at+(.4+r()*5.5)*DAY)}else if(p<.8&&age>DAY)status='progress';
+  const n=1+(r()<.35?Math.floor(r()*4)+1:0),reports=[];
+  for(let j=0;j<n;j++){const t=TX[cat];reports.push({by:names[Math.floor(r()*names.length)],text:j===0?t[Math.floor(r()*t.length)]:['Still broken today','Same problem here, please fix soon','Getting worse','Saw this too'][Math.floor(r()*4)],urg:URG[r()<.22?2:r()<.6?1:0],photos:[],at:at+j*(r()*Math.min(age,DAY*2)/n)})}
+  out.push({id:'s'+k,dept:d.id,floor:f,room:room.id,roomName:room.n,cat,at,status,fixedAt,votes:0,reports,sample:true})}
+ return out}
+
+/* ---------- photo handling ---------- */
+const shrink=file=>new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const m=900,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};im.src=fr.result};fr.readAsDataURL(file)});
+const cam='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4Z" fill="none" stroke="var(--mute)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="var(--mute)" stroke-width="1.6"/></svg>';
+const thumb=(src,cls='thumb')=>`<button class="${cls}" data-lb style="background:center/cover url('${src}')" aria-label="View photo"></button>`;
+
+/* ---------- hero ---------- */
+function tree(x,y,s){return`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-20" width="6" height="20" fill="var(--trunk)"/><circle cy="-34" r="17" fill="var(--tree)"/><circle cx="-6" cy="-40" r="10" fill="var(--tree2)"/></g>`}
+function hero(){
+ const pos={scme:[175,338,.74],s3h:[470,338,.74],sada:[770,338,.74],sns:[1050,338,.74],seecs:[40,408,.86],smme:[300,408,.86],nbs:[600,408,.86],nice:[905,408,.86]};
+ const back=['scme','s3h','sada','sns'],front=['seecs','smme','nbs','nice'];
+ const g=id=>{const d=deptOf(id),[x,y,s]=pos[id],b=bld(d);return`<a href="#${id}" class="bl" aria-label="${esc(d.name)}"><g transform="translate(${x} ${y}) scale(${s})"><g class="lift">${b.s}</g></g></a>`};
+ const lab=id=>{const d=deptOf(id),[x,y,s]=pos[id],b=bld(d),cx=x+b.W*s/2,n=S.issues.filter(i=>i.dept===id&&active(i)).length;return`<a href="#${id}" tabindex="-1" aria-hidden="true"><rect x="${cx-34}" y="${y+10}" width="68" height="26" rx="13" fill="${d.color}"/><text x="${cx}" y="${y+28}" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700" font-size="14" fill="#fff">${d.code}</text>${n?`<circle cx="${cx+34}" cy="${y+11}" r="11" fill="var(--acc)" stroke="#fff" stroke-width="2"/><text x="${cx+34}" y="${y+15.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${n}</text>`:''}</a>`};
+ const cloud=(x,y,s)=>`<g class="drift" style="animation-duration:${14+s*12}s;animation-delay:-${x%9}s"><g transform="translate(${x} ${y}) scale(${s})" fill="var(--cloud)" opacity=".85"><ellipse cx="0" cy="0" rx="46" ry="16"/><ellipse cx="-18" cy="-10" rx="22" ry="16"/><ellipse cx="14" cy="-14" rx="26" ry="20"/></g></g>`;
+ return`<svg viewBox="0 0 1200 450" role="img" aria-label="Illustrated NUST campus with one building per school; choose a building to open its floor plans">
+ <circle cx="1010" cy="86" r="62" fill="var(--sun)" opacity=".22"/><circle cx="1010" cy="86" r="36" fill="var(--sun)"/>
+ ${cloud(170,90,1)}${cloud(540,62,.8)}${cloud(800,120,.9)}
+ <path d="M0 250C120 190 220 212 330 182S560 150 680 196S900 168 1020 200S1150 186 1200 206V450H0Z" fill="var(--h1)"/>
+ <path d="M0 300C150 262 300 290 430 264S700 250 820 282S1060 256 1200 276V450H0Z" fill="var(--h2)"/>
+ <path d="M0 330C300 318 900 318 1200 330V450H0Z" fill="var(--grass)"/>
+ <path d="M0 425C300 400 700 400 1200 418V450H0Z" fill="var(--path)"/>
+ ${[120,420,722,1000,1190].map(x=>tree(x,338,.75)).join('')}
+ ${back.map(g).join('')}
+ ${[[14,412],[230,414],[1080,412],[1172,416]].map(([x,y])=>tree(x,y,1)).join('')}
+ ${front.map(g).join('')}
+ ${[...back,...front].map(lab).join('')}
+ </svg>`}
+
+function renderHome(){
+ const act=S.issues.filter(active),fx=S.issues.filter(i=>i.status==='fixed'&&i.fixedAt>Date.now()-30*DAY);
+ $('#v-home').innerHTML=`<section class="hero"><div class="txt"><div><h1>CampusFix</h1><p>See something broken at NUST? Pick the building, tap the exact room on the floor plan, add a photo. It goes straight to the admin office.</p></div>
+ <div class="hstats"><div><b data-n="${act.length}">${act.length}</b><span>open issues</span></div><div><b data-n="${fx.length}">${fx.length}</b><span>fixed in 30 days</span></div><div><b data-n="${S.issues.reduce((a,i)=>a+i.reports.length,0)}">${S.issues.reduce((a,i)=>a+i.reports.length,0)}</b><span>reports sent</span></div></div></div><div class="skyw">${hero()}</div></section>
+ <section class="band"><div class="wrap"><h2>Choose a school</h2><p class="mute" style="margin-top:6px">Each school has its own drawn floor plans. Open issues are counted per building.</p>
+ <div class="grid">${D.map(d=>{const a=S.issues.filter(i=>i.dept===d.id),o=a.filter(i=>i.status==='open').length,p=a.filter(i=>i.status==='progress').length,f=a.filter(i=>i.status==='fixed').length;
+  const g=grade(d);return`<a class="card" href="#${d.id}" style="--dc:${d.color}"><div class="art"><span class="grade" style="background:${GC[g]}" title="Building health grade">${g}<small>health</small></span>${bsvg(d)}</div><div class="meta"><h3><i></i>${d.code}</h3><p>${esc(d.name)}</p><div class="row"><span><i class="dot" style="background:var(--acc)"></i>${o} reported</span><span><i class="dot" style="background:var(--prog)"></i>${p} in progress</span><span><i class="dot" style="background:var(--ok)"></i>${f} fixed</span></div></div></a>`}).join('')}</div>
+ <div class="promo"><div><h3>Fix-it Rush</h3><p>Taps are leaking and lights are flickering all over SEECS. How many can you fix in 45 seconds?${best()?` Your best: ${best()}.`:''}</p></div><a class="btn" href="#game">Play the minigame</a></div>
+ <p class="mute" style="margin-top:16px;font-size:14px">Health grades (A best, E worst) weigh open issues, how many people reported them, urgency and average days to fix. Sample reports are pre-loaded so the app can be explored; new reports are saved in this browser.</p></div></section>`;
+ if(!S.counted&&!matchMedia('(prefers-reduced-motion: reduce)').matches){S.counted=true;const els=[...document.querySelectorAll('.hstats b[data-n]')],t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1100),e=1-(1-k)**3;for(const el of els)el.textContent=Math.round(+el.dataset.n*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}
+const GC={A:'#1f9d6a',B:'#4d9a2a',C:'#d88a06',D:'#e5600f',E:'#d92d20'};
+function grade(d){const a=S.issues.filter(i=>i.dept===d.id),fx=a.filter(i=>i.status==='fixed'),avg=fx.length?fx.reduce((s,i)=>s+(i.fixedAt-i.at),0)/fx.length/DAY:3;
+ const pen=a.filter(active).reduce((s,i)=>s+1+(i.reports.length-1)*.5+(urgIdx(i)===2?1:0),0)+avg*.8;return pen<3?'A':pen<5.5?'B':pen<8.5?'C':pen<12?'D':'E'}
+
+/* ---------- department ---------- */
+function fitText(n,w,h){let lines=[n],fs=Math.min(16,h/3.2,(w-10)/(n.length*.56));if(fs<12&&n.includes(' ')){const ws=n.split(' '),m=Math.ceil(ws.length/2);lines=[ws.slice(0,m).join(' '),ws.slice(m).join(' ')];const L=Math.max(...lines.map(l=>l.length));fs=Math.min(16,h/4.4,(w-10)/(L*.56))}return{lines,fs:Math.max(9,fs)}}
+const HEAT=['#ffe2bd','#ffc48c','#ffa265','#ff7c46','#ee4a2b'];
+const heatN=(iss,id)=>iss.filter(i=>i.room===id).reduce((a,i)=>a+i.reports.length+(i.votes||0),0);
+function renderPlan(){
+ const d=deptOf(S.dept);
+ $('#pwrap').innerHTML=S.view==='3d'?`<div class="s3" style="--n:${d.floors}"><div class="iso">${Array.from({length:d.floors},(_,f)=>`<div class="lvl${f===S.floor?' on':''}" style="--z:${f}" data-lvl="${f}"><span class="ltag">${FL[f]}</span>${planSVG(d,f)}</div>`).join('')}</div></div>`:planSVG(d,S.floor)}
+function planSVG(d,f,game){
+ const P=getFloor(d,f),iss=game?[]:S.issues.filter(i=>i.dept===d.id&&i.floor===f&&active(i));
+ let s=`<svg viewBox="0 0 1000 620" class="${game?'gplan':'plan'}" ${game?'id="gboard"':''} aria-label="${esc(d.code)} ${FL[f]} floor plan"><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)"/></pattern></defs><rect width="1000" height="620" fill="url(#gr)"/>${P.decor}<path d="${P.outline}" fill="var(--slab)" stroke="var(--wall)" stroke-width="9" stroke-linejoin="round"/>`;
+ for(const r of P.rooms){const c=T[r.t];let fill=`light-dark(${c[1]},${c[2]})`;if(S.heat&&!game){const n=heatN(iss,r.id);fill=n?HEAT[Math.min(n,5)-1]:'light-dark(#f2f4f7,#192133)'}s+=`<path class="rm" d="${r.p}" fill-rule="evenodd" style="fill:${fill}" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.n)}, ${c[0]}"/>`}
+ const wayFill=`light-dark(${T.way[1]},${T.way[2]})`;
+ for(const r of P.rooms){if(r.way||!r.door)continue;const cx=r.lx,cy=r.dpos??r.ly;const g={s:[cx-13,r.y+r.h-3,26,6],n:[cx-13,r.y-3,26,6],e:[r.x+r.w-3,cy-13,6,26],w:[r.x-3,cy-13,6,26]}[r.door];s+=`<rect x="${g[0]}" y="${g[1]}" width="${g[2]}" height="${g[3]}" style="fill:${wayFill}" pointer-events="none"/>`}
+ s+='<g pointer-events="none">'+(P.over||'');
+ for(const r of P.rooms){
+  if(r.t==='stairs'){for(let y=r.y+14;y<r.y+r.h-14;y+=12)s+=`<path d="M${r.x+8} ${y}H${r.x+r.w-8}" stroke="var(--mute)" stroke-width="1.2" opacity=".6"/>`}
+  if(r.t==='lift')s+=`<path d="M${r.x+10} ${r.y+10}L${r.x+r.w-10} ${r.y+r.h-10}M${r.x+r.w-10} ${r.y+10}L${r.x+10} ${r.y+r.h-10}" stroke="var(--mute)" stroke-width="1.2" opacity=".55"/>`;
+  if((r.t==='wcm'||r.t==='wcf')&&r.h>90){const x=r.lx,y=r.ly-36;s+=`<circle cx="${x}" cy="${y-8}" r="5" fill="var(--mute)"/>`+(r.t==='wcm'?`<rect x="${x-6}" y="${y-1}" width="12" height="18" rx="3" fill="var(--mute)"/>`:`<path d="M${x-4} ${y-1}h8l5 18h-18Z" fill="var(--mute)"/>`)}
+  const box=r.way?{w:240,h:40}:{w:r.w,h:r.h};const{lines,fs}=fitText(r.n,box.w,box.h);const sub=!r.way&&r.h>84&&lines.length===1&&T[r.t][0].length*6.6<r.w-8&&!['stairs','lift','wcm','wcf'].includes(r.t);
+  const y0=r.ly-(lines.length-1)*fs*.55+(sub?-4:fs*.35);
+  s+=`<text text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="${S.heat&&heatN(iss,r.id)?'#1a1208':'var(--ink)'}">${lines.map((l,j)=>`<tspan x="${r.lx}" y="${(y0+j*fs*1.1).toFixed(1)}">${esc(l)}</tspan>`).join('')}</text>`;
+  if(sub)s+=`<text x="${r.lx}" y="${(y0+(lines.length-1)*fs*1.1+fs+4).toFixed(1)}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(T[r.t][0])}</text>`}
+ s+='</g>';
+ const sel=!game&&S.room&&P.rooms.find(r=>r.id===S.room);if(sel)s+=`<path d="${sel.p}" fill-rule="evenodd" fill="none" stroke="var(--acc)" stroke-width="5" pointer-events="none"/>`;
+ for(const r of P.rooms){const ri=iss.filter(i=>i.room===r.id);if(!ri.length)continue;const x=r.px??(r.way?r.lx+90:r.x+r.w-17),y=r.py??(r.way?r.ly-6:r.y+17);const urgent=ri.some(i=>urgIdx(i)===2),st=ri.some(i=>i.status==='open')?'open':'progress',n=ri.reduce((a,i)=>a+i.reports.length,0);
+  const dr=S.drop===r.id;s+=`<g class="pin" data-id="${r.id}">${dr?`<circle class="ripple" cx="${x}" cy="${y}" r="13"/>`:''}<g class="${dr?'drop':''}">${urgent?`<circle class="pulse" cx="${x}" cy="${y}" r="12" fill="var(--acc)"/>`:''}<circle cx="${x}" cy="${y}" r="13" fill="${STC[st]}" stroke="var(--slab)" stroke-width="3"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${n}</text></g></g>`}
+ s+=`<g transform="translate(964 604)" pointer-events="none"><text text-anchor="end" font-size="13" fill="var(--mute)">${esc(d.code)} · ${FL[f]} · illustrative plan</text></g>${game?'<g id="gfaults"></g>':''}</svg>`;
+ return s}
+
+/* ---------- Fix-it Rush minigame ---------- */
+const GT={wcm:['drop'],wcf:['drop'],class:['chair','bulb','fan'],hall:['chair','fan'],lab:['plug','wifi','bulb'],way:['bulb','trash'],kiosk:['trash','drop'],lobby:['bulb','trash'],stairs:['bulb']};
+const GI={drop:'<path d="M0 -18C8 -6 13 0 13 7A13 13 0 0 1 -13 7C-13 0 -8 -6 0 -18Z" fill="#2b8be0"/>',
+ bulb:'<circle cy="-4" r="11" fill="#ffc928"/><rect x="-6" y="7" width="12" height="9" rx="2" fill="#8a93a6"/>',
+ chair:'<rect x="-11" y="-17" width="5" height="32" rx="2" fill="#a0603a"/><rect x="-11" y="0" width="22" height="6" rx="2" fill="#a0603a"/><rect x="7" y="2" width="5" height="14" fill="#a0603a"/><path d="M-4 -12l8 8M4 -12l-8 8" stroke="#ff5a36" stroke-width="3"/>',
+ fan:'<g fill="#6b7a99"><ellipse rx="5" ry="15" transform="rotate(0)"/><ellipse rx="5" ry="15" transform="rotate(60)"/><ellipse rx="5" ry="15" transform="rotate(120)"/></g><circle r="5" fill="#33405a"/>',
+ plug:'<rect x="-10" y="-8" width="20" height="18" rx="4" fill="#33405a"/><rect x="-6" y="-17" width="4" height="10" fill="#33405a"/><rect x="2" y="-17" width="4" height="10" fill="#33405a"/><path d="M-3 14l6-8h-5l5-8" stroke="#ffc928" stroke-width="3" fill="none"/>',
+ wifi:'<path d="M-16 -4a23 23 0 0 1 32 0M-10 3a14 14 0 0 1 20 0" stroke="#2563eb" stroke-width="4" fill="none" stroke-linecap="round"/><circle cy="11" r="4" fill="#2563eb"/><path d="M-14 -14l28 28" stroke="#ff5a36" stroke-width="3"/>',
+ trash:'<rect x="-10" y="-8" width="20" height="24" rx="3" fill="#4d9a2a"/><rect x="-13" y="-13" width="26" height="5" rx="2" fill="#3c7a20"/><path d="M-4 -3v14M4 -3v14" stroke="#fff8" stroke-width="2"/>'};
+const RANK=s=>s<120?'Trainee':s<300?'Technician':s<500?'Chief engineer':'Campus legend';
+const G={on:false,raf:0};
+const best=()=>{try{return+localStorage.getItem('campusfix.best')||0}catch(_){return 0}};
+function renderGame(){
+ const d=deptOf('seecs');
+ $('#v-game').innerHTML=`<section class="band dashhead"><div class="wrap"><h1>Fix-it Rush</h1><p>Things are breaking all over SEECS. Tap each fault before its timer runs out. Fix them quickly in a row for a combo bonus. Miss three and the maintenance shift is over.</p></div></section>
+ <section class="band" style="padding-top:8px"><div class="wrap">
+ <div class="hud"><div><b id="gs">0</b><span>score</span></div><div><b id="gc">×1</b><span>combo</span></div><div><b id="gl">♥♥♥</b><span>lives</span></div><div class="tbar" aria-label="Time left"><i id="gt"></i></div><div><b id="gb">${best()}</b><span>best</span></div></div>
+ <div class="gwrap">${planSVG(d,0,true)}<div class="gover" id="gover"><div><h2>Ready for your shift?</h2><p>45 seconds. Leaking taps, flickering lights, broken chairs, dead Wi-Fi and overflowing bins will pop up across the SEECS ground floor.</p><button class="btn" id="gstart">Start shift</button></div></div></div>
+ </div></section>`}
+function stopGame(){G.on=false;cancelAnimationFrame(G.raf)}
+function startGame(){
+ stopGame();Object.assign(G,{on:true,score:0,lives:3,combo:1,t0:performance.now(),next:0,faults:[],n:0,fixed:0});
+ $('#gover').hidden=true;$('#gfaults').innerHTML='';hud();$('.hud').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});G.raf=requestAnimationFrame(tick)}
+const DUR=45000;
+function hud(){$('#gs').textContent=G.score;$('#gc').textContent='×'+G.combo;$('#gl').textContent='♥'.repeat(G.lives)+'♡'.repeat(3-G.lives)}
+function spawn(now,k){
+ const rooms=getFloor(deptOf('seecs'),0).rooms.filter(r=>GT[r.t]&&!G.faults.some(f=>f.room===r.id));if(!rooms.length)return;
+ const r=rooms[Math.floor(Math.random()*rooms.length)],types=GT[r.t],type=types[Math.floor(Math.random()*types.length)];
+ const x=r.way?580+40:r.lx+(Math.random()-.5)*Math.min(60,(r.w||80)-60),y=r.way?160+Math.random()*380:r.ly+(Math.random()-.5)*Math.min(60,(r.h||80)-60);
+ const life=2700-1300*k,id='f'+(++G.n);
+ $('#gfaults').insertAdjacentHTML('beforeend',`<g class="flt" data-fault="${id}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><circle r="58" fill="transparent"/><g class="ic"><circle r="32" fill="var(--slab)" stroke="var(--line)" stroke-width="7"/><circle class="ring" r="32" fill="none" stroke-width="7" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="201"/>${GI[type]}</g></g>`);
+ G.faults.push({id,room:r.id,born:now,life,x,y,el:$(`[data-fault="${id}"]`)})}
+function fx(x,y,txt,col){$('#gfaults').insertAdjacentHTML('beforeend',`<text class="fx" x="${x}" y="${y-40}" text-anchor="middle" fill="${col}">${txt}</text>`);const t=$('#gfaults').lastElementChild;setTimeout(()=>t.remove(),700)}
+function tick(now){
+ if(!G.on)return;const el=now-G.t0,k=Math.min(1,el/DUR);
+ $('#gt').style.width=(100-k*100)+'%';
+ if(now>=G.next&&G.faults.length<6){spawn(now,k);G.next=now+1150-700*k}
+ for(const f of [...G.faults]){const left=1-(now-f.born)/f.life,ring=f.el.querySelector('.ring');
+  if(left<=0){f.el.remove();G.faults.splice(G.faults.indexOf(f),1);G.lives--;G.combo=1;fx(f.x,f.y,'Missed','#d92d20');hud();if(G.lives<=0)return end()}
+  else{ring.setAttribute('stroke-dashoffset',(201*(1-left)).toFixed(1));ring.setAttribute('stroke',left>.5?'#1f9d6a':left>.25?'#e89a0c':'#d92d20')}}
+ if(el>=DUR)return end();
+ G.raf=requestAnimationFrame(tick)}
+function hit(id){const f=G.faults.find(f=>f.id===id);if(!f||!G.on)return;
+ const left=1-(performance.now()-f.born)/f.life,pts=(10+Math.round(left*10))*G.combo;G.score+=pts;G.fixed++;G.combo=Math.min(5,G.combo+(left>.4?1:0));
+ f.el.remove();G.faults.splice(G.faults.indexOf(f),1);fx(f.x,f.y,'+'+pts,'#1f9d6a');hud()}
+function end(){stopGame();for(const f of G.faults)f.el.remove();G.faults=[];const b=best(),nb=G.score>b;if(nb)try{localStorage.setItem('campusfix.best',G.score)}catch(_){}
+ $('#gb').textContent=Math.max(b,G.score);const o=$('#gover');o.hidden=false;
+ o.innerHTML=`<div><h2>${nb?'New best score!':'Shift over'}</h2><p><b style="font:800 48px/1 Sora,sans-serif;display:block;margin-bottom:6px">${G.score}</b>${G.fixed} faults fixed · rank: <b>${RANK(G.score)}</b>${nb?'':` · best ${b}`}</p><div class="actions" style="justify-content:center"><button class="btn" id="gstart">Play again</button><a class="btn ghost" href="#seecs">Report a real problem</a></div></div>`}
+document.addEventListener('pointerdown',e=>{const f=e.target.closest?.('[data-fault]');if(f){e.preventDefault();hit(f.dataset.fault)}});
+
+function issueCard(i,showWhere){
+ const ph=allPhotos(i),last=i.reports[i.reports.length-1],first=i.reports[0],voted=S.voted.includes(i.id);
+ const n=i.reports.length,cm=realCm(i).length;
+ return`<div class="iss s-${i.status}"><div>
+ <div class="ih"><span class="sl">● ${ST[i.status]}</span><span>${CI[i.cat]||''} ${esc(i.cat)}</span>${urgIdx(i)===2?'<span class="u">Urgent</span>':''}</div>
+ <p>${esc(first.text)}</p>
+ <div class="by">${showWhere?`<b style="color:var(--ink)">${esc(i.roomName)}</b> · `:''}${n>1?`${n} people reported`:esc(who(first))} · ${ago(i.at)}${ph.length>1?` · ${ph.length} photos`:''}</div></div>
+ ${ph.length?thumb(ph[0]):''}
+ <div class="actions">${active(i)?`<button class="btn ghost sm" data-vote="${i.id}" ${voted?'disabled':''}>${voted?'✓ You backed this':'Me too'}${i.votes?` · ${i.votes}`:''}</button>`:''}<a class="btn ghost sm" href="#issue-${i.id}">Discussion${cm?` (${cm})`:''}</a></div></div>`}
+
+function renderPanel(){
+ const d=deptOf(S.dept),f=S.floor,el=$('#panel');
+ if(!S.room){const iss=S.issues.filter(i=>i.dept===d.id&&i.floor===f).sort((a,b)=>active(b)-active(a)||b.at-a.at);
+  el.innerHTML=`<div class="kicker">${esc(d.code)} · ${FL[f]}</div><h3>Floor overview</h3><p class="mute" style="margin-top:6px">Tap any room, washroom or hallway on the plan to report a problem there.</p>${iss.length?iss.slice(0,8).map(i=>issueCard(i,true)).join(''):`<p class="empty">Nothing reported on this floor. Tap a room to be the first.</p>`}`;return}
+ const r=roomById(S.room),iss=S.issues.filter(i=>i.room===r.id).sort((a,b)=>active(b)-active(a)||b.at-a.at);
+ let h=`<div class="kicker">${esc(d.code)} · ${FL[f]} · ${T[r.t][0]}</div><h3>${esc(r.n)}</h3>`;
+ if(S.form){const dup=S.draft.cat&&S.issues.find(i=>i.room===r.id&&i.cat===S.draft.cat&&active(i));
+  h+=`<form id="rf" style="margin-top:16px" novalidate>${S.err?`<p class="err">${esc(S.err)}</p>`:''}
+  <fieldset><legend>What’s the problem?</legend><div class="chips">${CATS.map(c=>`<label><input type="radio" name="cat" value="${c}" ${S.draft.cat===c?'checked':''}><span>${c}</span></label>`).join('')}</div></fieldset>
+  ${dup?`<div class="dup"><b>Already reported here:</b> “${esc(dup.reports[0].text)}” (${dup.reports.length} report${dup.reports.length>1?'s':''}). Your report and photos will be added to that ticket so the admin sees how many people flagged it.</div>`:''}
+  <fieldset><legend>How urgent?</legend><div class="chips">${URG.map(u=>`<label><input type="radio" name="urg" value="${u}" ${S.draft.urg===u?'checked':''}><span>${u}</span></label>`).join('')}</div></fieldset>
+  <label class="lbl" for="ftext">Describe it</label><textarea id="ftext" placeholder="e.g. Tap in the second sink won’t turn off">${esc(S.draft.text)}</textarea>
+  <div style="margin-top:14px"><span class="lbl">Photos (up to 4)</span><label class="drop">${cam}<br>Add photos<input id="fphoto" type="file" accept="image/*" multiple></label>
+  <div class="pics">${S.photos.map((p,j)=>`<div><img src="${p}" alt="Photo ${j+1}"><button type="button" data-rmph="${j}" aria-label="Remove photo ${j+1}">×</button></div>`).join('')}</div></div>
+  <p class="note">Photograph the problem, not people.</p>
+  <label class="check" style="margin-top:10px"><input type="checkbox" id="fanon" ${S.draft.anon?'checked':''}> Report anonymously</label>
+  ${S.draft.anon?'':`<label class="lbl" for="fby" style="margin-top:6px">Your name (optional)</label><input id="fby" type="text" value="${esc(S.draft.by)}" placeholder="Anonymous">`}
+  <div class="actions" style="margin-top:16px"><button class="btn" type="submit">Send to admin office</button><button class="btn ghost" type="button" data-cancel>Cancel</button></div></form>`}
+ else h+=`<div class="actions" style="margin:14px 0 4px"><button class="btn" data-report>Report a problem here</button></div>${iss.length?iss.map(i=>issueCard(i)).join(''):`<p class="empty">No reports for this ${T[r.t][0].toLowerCase()} yet.</p>`}`;
+ el.innerHTML=h}
+
+function renderDept(){
+ const d=deptOf(S.dept),a=S.issues.filter(i=>i.dept===d.id);
+ $('#v-dept').innerHTML=`<section class="band dhead" style="--dc:${d.color}"><div class="wrap dh"><div><a href="#" class="back">← All schools</a><h1>${d.code}</h1><p>${esc(d.name)}</p>
+ <div class="dstats"><div><b>${a.filter(i=>i.status==='open').length}</b><span>reported</span></div><div><b>${a.filter(i=>i.status==='progress').length}</b><span>in progress</span></div><div><b>${a.filter(i=>i.status==='fixed').length}</b><span>fixed</span></div><div><b>${d.floors}</b><span>floors</span></div><div><b>${grade(d)}</b><span>health grade</span></div></div></div>${bsvg(d,'dbld',10)}</div></section>
+ <section class="band"><div class="wrap"><div class="tabs" role="tablist">${Array.from({length:d.floors},(_,f)=>{const n=a.filter(i=>i.floor===f&&active(i)).length;return`<button class="tab" role="tab" data-fl="${f}" aria-selected="${f===S.floor}">${FL[f]}${n?`<b>${n}</b>`:''}</button>`}).join('')}<span class="hint">Tap a room to report or see its issues.</span></div>
+ <div class="fchips" style="margin-top:12px;align-items:center"><button class="fchip" data-view="2d" aria-pressed="${S.view!=='3d'}">Floor plan</button><button class="fchip" data-view="3d" aria-pressed="${S.view==='3d'}">3D building</button><button class="fchip" data-heat aria-pressed="${!!S.heat}">Heatmap</button>${S.heat?`<span class="heatkey">Fewer reports<i style="background:linear-gradient(90deg,${HEAT.join(',')})"></i>More</span>`:''}</div>
+ <div class="dv"><div class="pwrap" id="pwrap"></div><aside id="panel" aria-live="polite"></aside></div></div></section>`;
+ renderPlan();renderPanel()}
+
+/* ---------- admin inbox ---------- */
+function renderAdmin(){
+ const F=S.f;let L=S.issues.filter(i=>(!F.dept||i.dept===F.dept)&&(F.st==='all'||(F.st==='active'?active(i):i.status===F.st))&&(!F.cat||i.cat===F.cat)&&(!F.q||(i.roomName+' '+i.reports.map(r=>r.text).join(' ')).toLowerCase().includes(F.q.toLowerCase())));
+ L.sort((a,b)=>active(b)-active(a)||prio(b)-prio(a));
+ const newc=S.issues.filter(i=>i.status==='open').length,multi=S.issues.filter(i=>active(i)&&i.reports.length>1).length;
+ $('#v-admin').innerHTML=`<section class="band dashhead"><div class="wrap"><h1>Admin office inbox</h1><p>Every report lands here. Reports of the same problem in the same room are merged into one ticket, ranked by how many people flagged it and how urgent it is.</p>
+ <div class="kpis"><div class="kpi"><b>${newc}</b><span>new, not yet picked up</span></div><div class="kpi"><b>${S.issues.filter(i=>i.status==='progress').length}</b><span>in progress</span></div><div class="kpi"><b>${multi}</b><span>tickets with several reports</span></div><div class="kpi"><b>${S.issues.filter(i=>active(i)&&urgIdx(i)===2).length}</b><span>marked urgent</span></div><div class="kpi"><b>${S.issues.reduce((a,i)=>a+(i.comments||[]).filter(c=>c.flags&&!c.hidden).length,0)}</b><span>flagged comments to review</span></div></div></div></section>
+ <section class="band"><div class="wrap"><div class="filters" style="margin-top:0">
+ <select id="fdept" aria-label="School"><option value="">All schools</option>${D.map(d=>`<option value="${d.id}" ${F.dept===d.id?'selected':''}>${d.code}</option>`).join('')}</select>
+ <select id="fst" aria-label="Status">${[['active','Open and in progress'],['open','Reported'],['progress','In progress'],['fixed','Fixed'],['all','All']].map(([v,l])=>`<option value="${v}" ${F.st===v?'selected':''}>${l}</option>`).join('')}</select>
+ <select id="fcat" aria-label="Category"><option value="">All categories</option>${CATS.map(c=>`<option ${F.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+ <input id="fq" type="search" placeholder="Search room or text" value="${esc(F.q)}" aria-label="Search"></div>
+ <div class="ibar"><p class="mute">${L.length} ticket${L.length===1?'':'s'} · highest priority first (more reports, more urgent, waiting longer)</p><button class="btn ghost sm" id="reset">${S.resetArm?'Tap again to reset all reports':'Reset demo data'}</button></div>
+ <div class="inbox" id="inbox">${!L.length?'<p class="empty">No tickets match these filters.</p>':(F.st==='active'||F.st==='all')?GRP.map(([k,t,s])=>{const g=L.filter(i=>i.status===k);return g.length?`<h2 class="grp"><i class="dot st-${k}"></i>${t} <b>${g.length}</b><span>${s}</span></h2>${g.map(tk).join('')}`:''}).join(''):L.map(tk).join('')}</div></div></section>`}
+const GRP=[['open','New','Not picked up yet: start here'],['progress','In progress','Someone is working on these'],['fixed','Fixed','Done: waiting for students to confirm']];
+const CI={Plumbing:'🚰',Electrical:'💡',Furniture:'🪑','AC & fans':'🌀','Wi-Fi & IT':'📶',Cleanliness:'🧹',Other:'🔧'};
+const plevel=i=>{const p=prio(i);return p>=16?['High','hi']:p>=9?['Medium','md']:['Low','lo']};
+function setStatus(id,v){const i=S.issues.find(i=>i.id===id);if(!i||i.status===v)return;i.status=v;i.fixedAt=v==='fixed'?Date.now():null;(i.comments??=[]).push({id:'c'+Date.now().toString(36),sys:true,text:`Admin office changed status to ${ST[v]}`,at:Date.now()});save();route();toast(`Ticket marked ${ST[v].toLowerCase()}`)}
+function tk(i){const d=deptOf(i.dept),ph=allPhotos(i),n=i.reports.length,[pl,pc]=plevel(i),cm=realCm(i).length,flag=(i.comments||[]).some(c=>c.flags&&!c.hidden);
+ const facts=[`<b>${n}</b> ${n>1?'people reported':'person reported'}`,i.votes?`<b>${i.votes}</b> me too`:'',`first ${ago(i.at)}`,i.status==='fixed'?`fixed ${ago(i.fixedAt)}`:''].filter(Boolean);
+ return`<article class="tk s-${i.status}">
+ <div class="tk-top"><div class="tk-where"><span class="ci" aria-hidden="true">${CI[i.cat]||'🔧'}</span><div><b>${esc(i.roomName)}</b><span>${esc(d.code)} · ${FL[i.floor]} · ${esc(i.cat)}</span></div></div>
+ <div class="tk-tags">${i.status!=='fixed'?`<span class="pri p-${pc}">${pl} priority</span>`:''}${urgIdx(i)===2?'<span class="chip u-Urgent">Urgent</span>':''}</div></div>
+ <h3>“${esc(i.reports[0].text)}”</h3>
+ <p class="facts">${facts.join(' · ')}</p>
+ ${ph.length?`<div class="gal">${ph.map(p=>thumb(p)).join('')}</div>`:''}
+ ${flag?'<p class="flagn">⚑ A comment on this ticket was flagged. Open the discussion to review it.</p>':''}
+ ${n>1?`<details class="more"><summary>See all ${n} reports</summary><ul>${i.reports.map(r=>`<li>${esc(r.text)}<span>${esc(who(r))} · ${ago(r.at)} · ${esc(r.urg)}${r.photos?.length?` · ${r.photos.length} photo${r.photos.length>1?'s':''}`:''}</span></li>`).join('')}</ul></details>`:`<p class="facts">Reported by ${esc(who(i.reports[0]))} · ${esc(i.reports[0].urg)}</p>`}
+ <div class="tk-foot"><div class="seg" role="group" aria-label="Set status">${Object.entries(ST).map(([k,v])=>`<button data-setst="${i.id}" data-v="${k}" aria-pressed="${i.status===k}" class="sv-${k}">${v}</button>`).join('')}</div>
+ <div class="actions"><button class="btn ghost sm" data-jump="${i.room}">Show on plan</button><a class="btn ghost sm" href="#issue-${i.id}">Discussion${cm?` (${cm})`:''}</a></div></div></article>`}
+
+/* ---------- community ---------- */
+function renderFeed(){
+ const F=S.ff;let L=S.issues.filter(i=>!F.dept||i.dept===F.dept);
+ L.sort(F.sort==='top'?(a,b)=>nrep(b)-nrep(a)||lastAct(b)-lastAct(a):(a,b)=>lastAct(b)-lastAct(a));
+ $('#v-feed').innerHTML=`<section class="band dashhead"><div class="wrap"><h1>Campus feed</h1><p>Everything reported across NUST, with comments from students and replies from the admin office. You can always post anonymously.</p></div></section>
+ <section class="band"><div class="wrap">
+ <div class="fchips" style="margin-top:0">${[['','All schools'],...D.map(d=>[d.id,d.code])].map(([v,l])=>`<button class="fchip" data-fd="${v}" aria-pressed="${F.dept===v}">${l}</button>`).join('')}</div>
+ <div class="fchips">${[['latest','Latest activity'],['top','Most backed']].map(([v,l])=>`<button class="fchip" data-fs="${v}" aria-pressed="${F.sort===v}">${l}</button>`).join('')}</div>
+ <div class="inbox">${L.length?L.map(i=>{const d=deptOf(i.dept),ph=allPhotos(i),cm=realCm(i),lc=cm[cm.length-1];
+  return`<a class="post" href="#issue-${i.id}"><div class="ph" style="${ph.length?`background-image:url('${ph[0]}')`:''}">${ph.length?'':cam}</div><div><div><span class="chip st-${i.status}">${ST[i.status]}</span><span class="chip">${esc(i.cat)}</span>${urgIdx(i)===2?'<span class="chip u-Urgent">Urgent</span>':''}</div>
+  <h3>${esc(i.reports[0].text)}</h3><div class="mute" style="font-size:15px">${d.code} · ${FL[i.floor]} · ${esc(i.roomName)}</div>
+  ${lc?`<p class="note">${lc.admin?'<b>Admin office:</b> ':`${esc(who(lc))}: `}“${esc(lc.text)}”</p>`:''}
+  <div class="meta2"><span>${i.reports.length} report${i.reports.length>1?'s':''}</span><span>${i.votes||0} me too</span><span>${cm.length} comment${cm.length===1?'':'s'}</span><span>active ${ago(lastAct(i))}</span></div></div></a>`}).join(''):'<p class="empty">Nothing reported here yet.</p>'}</div></div></section>`}
+
+function cmH(c){
+ if(c.sys)return`<div class="cm sys">${esc(c.text)} · ${ago(c.at)}</div>`;
+ if(c.hidden)return`<div class="cm sys">Comment removed by the admin office</div>`;
+ const adm=S.role==='admin';
+ if(!adm&&S.flagged.includes(c.id))return`<div class="cm sys">You reported this comment. The admin office will review it.</div>`;
+ const tools=adm?(c.admin?'':`<button class="link" data-rmc="${c.id}">Remove</button>${c.flags?`<button class="link" data-keep="${c.id}">Keep</button>`:''}`):(c.admin?'':`<button class="link" data-flag="${c.id}">Report</button>`);
+ return`<div class="cm ${c.admin?'adm':''}"><div class="who">${c.admin?'Admin office <i class="badge">Official</i>':esc(who(c))}<span>${ago(c.at)}</span>${adm&&c.flags?`<span class="chip u-Urgent">Flagged ×${c.flags}</span>`:''}</div><p>${esc(c.text)}</p>${tools?`<div class="tools">${tools}</div>`:''}</div>`}
+
+function renderIssue(id){
+ const i=S.issues.find(x=>x.id===id),el=$('#v-issue');
+ if(!i){el.innerHTML='<section class="band"><div class="wrap"><h2>Issue not found</h2><p style="margin-top:10px"><a href="#feed">Back to the feed</a></p></div></section>';return}
+ const d=deptOf(i.dept),ph=allPhotos(i),adm=S.role==='admin',voted=S.voted.includes(i.id),conf=S.voted.includes('c:'+i.id),si=['open','progress','fixed'].indexOf(i.status),cd=S.cdraft;
+ el.innerHTML=`<section class="band dhead" style="--dc:${d.color};padding-bottom:clamp(24px,4vw,48px)"><div class="wrap"><a href="#feed" class="back">← Campus feed</a>
+ <div style="margin-top:8px"><span class="chip st-${i.status}">${ST[i.status]}</span><span class="chip">${esc(i.cat)}</span>${urgIdx(i)===2?'<span class="chip u-Urgent">Urgent</span>':''}</div>
+ <h1 style="font-size:clamp(28px,4vw,44px);margin-top:8px;max-width:900px">${esc(i.reports[0].text)}</h1><p>${d.code} · ${FL[i.floor]} · ${esc(i.roomName)} · first reported ${ago(i.at)}</p></div></section>
+ <section class="band"><div class="wrap issue-grid"><div>
+ ${ph.length?`<div class="gal2">${ph.map(p=>thumb(p)).join('')}</div>`:''}
+ <h2 style="font-size:24px">Reports (${i.reports.length})</h2>
+ <div class="thread">${i.reports.map(r=>`<div class="cm"><div class="who">${esc(who(r))}<span>${ago(r.at)} · ${esc(r.urg)}${r.photos?.length?` · ${r.photos.length} photo${r.photos.length>1?'s':''}`:''}</span></div><p>${esc(r.text)}</p></div>`).join('')}</div>
+ <h2 style="font-size:24px;margin-top:32px">Discussion</h2>
+ <div class="thread">${(i.comments||[]).length?i.comments.map(cmH).join(''):'<p class="empty">No comments yet. Seen it too? Say so below.</p>'}</div>
+ <form id="cf" style="margin-top:18px" novalidate>
+ ${S.cerr?`<p class="err">${esc(S.cerr)}</p>`:''}
+ <label class="lbl" for="ctext">${adm?'Official reply from the admin office':'Add a comment'}</label>
+ <textarea id="ctext" placeholder="${adm?'e.g. Plumber assigned, visiting tomorrow':'Seen it too? Know more? Keep it respectful.'}">${esc(cd.text)}</textarea>
+ ${adm?'':`<label class="check"><input type="checkbox" id="canon" ${cd.anon?'checked':''}> Post anonymously</label>${cd.anon?'':`<input id="cby" type="text" placeholder="Your name" value="${esc(cd.by)}" aria-label="Your name">`}`}
+ <button class="btn" type="submit" style="margin-top:12px">${adm?'Post official reply':'Post comment'}</button></form></div>
+ <aside><div class="box"><h3>Status</h3><div class="steps2">${['open','progress','fixed'].map((s,k)=>`<div class="${k<=si?'on':''}">${ST[s]}</div>`).join('')}</div>
+ <div class="stats"><div><b>${i.reports.length}</b><span>reports</span></div><div><b>${i.votes||0}</b><span>me too</span></div><div><b>${realCm(i).length}</b><span>comments</span></div>${i.reopened?`<div><b>${i.reopened}</b><span>reopened</span></div>`:''}</div>
+ ${active(i)?`<button class="btn" style="width:100%" data-vote="${i.id}" ${voted?'disabled':''}>${voted?'You backed this':'Me too, I’ve seen this'}</button>`
+  :`<div class="fixbox"><b>Marked fixed ${ago(i.fixedAt)}.</b> Is it really fixed?${i.confirms?` ${i.confirms} ${i.confirms===1?'person has':'people have'} confirmed.`:''}<div class="actions" style="margin-top:10px"><button class="btn sm" data-confirm="${i.id}" ${conf?'disabled':''} style="background:var(--ok)">${conf?'Confirmed':'Yes, it works'}</button><button class="btn ghost sm" data-reopen="${i.id}">Still broken</button></div></div>`}
+ ${adm?`<label class="lbl" for="ist" style="margin-top:14px">Change status</label><select id="ist" data-st="${i.id}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${i.status===k?'selected':''}>${v}</option>`).join('')}</select>`:''}</div>
+ <button class="btn ghost" data-jump="${i.room}">See it on the ${d.code} floor plan</button></aside></div></section>`}
+
+/* ---------- analytics ---------- */
+function renderAnalytics(){
+ const I=S.issues,A=I.filter(active),now=Date.now();
+ const cc=CATS.map(c=>[c,A.filter(i=>i.cat===c).length]).sort((a,b)=>b[1]-a[1]);const top=cc[0],pct=A.length?Math.round(top[1]/A.length*100):0;
+ const fixed=I.filter(i=>i.status==='fixed'),avg=fixed.length?fixed.reduce((a,i)=>a+(i.fixedAt-i.at),0)/fixed.length/DAY:0;
+ const dep=D.map(d=>{const a=I.filter(i=>i.dept===d.id);return{d,o:a.filter(i=>i.status==='open').length,p:a.filter(i=>i.status==='progress').length,f:a.filter(i=>i.status==='fixed').length}});const mx=Math.max(1,...dep.map(x=>x.o+x.p+x.f));
+ const days=Array.from({length:30},(_,k)=>{const s=new Date();s.setHours(0,0,0,0);const t0=s.getTime()-(29-k)*DAY;return{t0,n:I.reduce((a,i)=>a+i.reports.filter(r=>r.at>=t0&&r.at<t0+DAY).length,0)}});const dm=Math.max(1,...days.map(x=>x.n));
+ const fmt=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ const rooms={};for(const i of A){(rooms[i.room]??={i,n:0}).n+=nrep(i)}const hot=Object.values(rooms).sort((a,b)=>b.n-a.n).slice(0,6);
+ const cm=Math.max(1,...cc.map(x=>x[1]));
+ const avgD=D.map(d=>{const f=fixed.filter(i=>i.dept===d.id);return[d,f.length?f.reduce((a,i)=>a+(i.fixedAt-i.at),0)/f.length/DAY:null]}).filter(x=>x[1]!==null).sort((a,b)=>b[1]-a[1]);const am=Math.max(1,...avgD.map(x=>x[1]));
+ $('#v-analytics').innerHTML=`<section class="band dashhead"><div class="wrap"><h1>${A.length?`${esc(top[0])} is the most reported problem on campus right now`:'No open issues right now'}</h1><p>${A.length?`${pct}% of the ${A.length} open issues across ${D.length} schools.`:''}</p>
+ <div class="kpis"><div class="kpi"><b>${A.length}</b><span>open issues</span></div><div class="kpi"><b>${I.reduce((a,i)=>a+i.reports.length,0)}</b><span>reports received</span></div><div class="kpi"><b>${fixed.filter(i=>i.fixedAt>now-30*DAY).length}</b><span>fixed in last 30 days</span></div><div class="kpi"><b>${avg.toFixed(1)} days</b><span>average time to fix</span></div></div></div></section>
+ <section class="band"><div class="wrap two">
+ <div class="box"><h3>Issues by school</h3><p class="mute">All tickets, by current status</p>${dep.map(x=>`<div class="bar"><span>${x.d.code}</span><div class="track">${[['o','var(--acc)'],['p','var(--prog)'],['f','var(--ok)']].map(([k,c])=>`<i style="width:${x[k]/mx*100}%;background:${c}"></i>`).join('')}</div><b>${x.o+x.p+x.f}</b></div>`).join('')}
+ <div class="legend"><span><i class="dot" style="background:var(--acc)"></i>Reported</span><span><i class="dot" style="background:var(--prog)"></i>In progress</span><span><i class="dot" style="background:var(--ok)"></i>Fixed</span></div></div>
+ <div class="box"><h3>Open issues by category</h3><p class="mute">What breaks most often</p>${cc.map(([c,n],j)=>`<div class="bar"><span>${c}</span><div class="track"><i style="width:${n/cm*100}%;background:${j?'var(--bar)':'var(--acc)'}"></i></div><b>${n}</b></div>`).join('')}</div>
+ <div class="box"><h3>Reports per day</h3><p class="mute">Last 30 days, including repeat reports</p><div class="cols">${days.map(x=>`<i style="height:${x.n/dm*100}%" title="${fmt(x.t0)}: ${x.n}"></i>`).join('')}</div><div class="axis"><span>${fmt(days[0].t0)}</span><span>${fmt(days[15].t0)}</span><span>Today</span></div></div>
+ <div class="box"><h3>Rooms that need attention</h3><p class="mute">Open tickets ranked by reports and “me too”s</p>${hot.length?hot.map(h=>`<div class="hot"><button data-jump="${h.i.room}"><b style="font:inherit;font-weight:700">${esc(h.i.roomName)}</b><br><span class="mute">${esc(deptOf(h.i.dept).code)} · ${FL[h.i.floor]} · ${esc(h.i.cat)}</span></button><b>${h.n}</b></div>`).join(''):'<p class="empty">Nothing open.</p>'}</div>
+ ${(()=>{const C=I.flatMap(i=>i.comments||[]).filter(c=>!c.sys),st=C.filter(c=>!c.admin),an=st.filter(c=>c.anon).length;return`<div class="box" style="grid-column:1/-1"><h3>Community activity</h3><p class="mute">How students and the admin office use the discussions</p><div class="stats"><div><b>${st.length}</b><span>student comments</span></div><div><b>${st.length?Math.round(an/st.length*100):0}%</b><span>posted anonymously</span></div><div><b>${C.filter(c=>c.admin).length}</b><span>official replies</span></div><div><b>${I.reduce((a,i)=>a+(i.votes||0),0)}</b><span>“me too”s</span></div><div><b>${I.reduce((a,i)=>a+(i.confirms||0),0)}</b><span>fixes confirmed</span></div><div><b>${I.reduce((a,i)=>a+(i.reopened||0),0)}</b><span>reopened as still broken</span></div></div></div>`})()}
+ <div class="box" style="grid-column:1/-1"><h3>Average days to fix, by school</h3><p class="mute">Fixed tickets only; slower schools first</p>${avgD.map(([d,v])=>`<div class="bar"><span>${d.code}</span><div class="track"><i style="width:${v/am*100}%;background:${d.color}"></i></div><b>${v.toFixed(1)}</b></div>`).join('')}</div>
+ </div></section>`}
+
+/* ---------- routing ---------- */
+function navCount(){const n=S.issues.filter(i=>i.status==='open').length;$('#navcount').textContent=n||''}
+function route(){
+ const h=location.hash.slice(1),d=deptOf(h);const v=d?'dept':h.startsWith('issue-')?'issue':['feed','admin','analytics','about','game'].includes(h)?h:'home';
+ for(const x of['home','dept','feed','issue','admin','analytics','about','game'])$('#v-'+x).hidden=x!==v;
+ if(v!=='game')stopGame();else if(S.last!==h)renderGame();
+ const nv={dept:'home',issue:'feed'}[v]||v;
+ document.querySelectorAll('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===nv)&&a.setAttribute('aria-current','page'));
+ const rb=$('#role');rb.setAttribute('aria-pressed',S.role==='admin');rb.textContent=S.role==='admin'?'Viewing as admin office':'Viewing as student';
+ if(v==='issue'){const id=h.slice(6);if(S.cur!==id){S.cur=id;S.cdraft.text='';S.cerr=''}}
+ if(d){if(S.dept!==d.id){S.dept=d.id;S.floor=0;S.room=null;S.form=false}renderDept()}
+ else if(v==='issue')renderIssue(S.cur);else if(v==='feed')renderFeed();
+ else if(v==='admin')renderAdmin();else if(v==='analytics')renderAnalytics();else if(v==='home')renderHome();
+ if(S.last!==h){window.scrollTo(0,0);S.last=h}
+ navCount()}
+const refresh=()=>{const h=location.hash.slice(1);if(deptOf(h)){renderPlan();renderPanel()}else route();navCount()};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+const pick=id=>{S.room=id;S.form=false;S.err='';const ff=+id.split('-')[1];if(ff!==S.floor){S.floor=ff;renderDept()}else{renderPlan();renderPanel()}if(innerWidth<=960)$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};
+
+document.addEventListener('click',e=>{
+ const t=e.target;let x;
+ if(x=t.closest('[data-lb]')){const bg=x.style.backgroundImage.slice(5,-2);$('#lb img').src=bg;$('#lb').hidden=false;return}
+ if(t.closest('#lb')){$('#lb').hidden=true;return}
+ if(x=t.closest('.plan [data-id]'))return pick(x.dataset.id);
+ if(x=t.closest('[data-view]')){S.view=x.dataset.view;renderDept();return}
+ if(t.closest('[data-heat]')){S.heat=!S.heat;renderDept();return}
+ if(x=t.closest('[data-lvl]')){S.floor=+x.dataset.lvl;S.room=null;S.form=false;renderDept();return}
+ if(x=t.closest('[data-fl]')){S.floor=+x.dataset.fl;S.room=null;S.form=false;renderDept();return}
+ if(t.closest('[data-report]')){S.form=true;S.err='';renderPanel();$('#rf input[name=cat]')?.focus();return}
+ if(t.closest('[data-cancel]')){S.form=false;S.err='';renderPanel();return}
+ if(x=t.closest('[data-rmph]')){S.photos.splice(+x.dataset.rmph,1);renderPanel();return}
+ if(x=t.closest('[data-vote]')){const i=S.issues.find(i=>i.id===x.dataset.vote);if(i&&!S.voted.includes(i.id)){i.votes=(i.votes||0)+1;S.voted.push(i.id);save();refresh();toast('Thanks, your +1 was added to the ticket')}return}
+ if(t.closest('#gstart')){startGame();return}
+ if(x=t.closest('[data-setst]')){setStatus(x.dataset.setst,x.dataset.v);return}
+ if(t.closest('#reset')){if(!S.resetArm){S.resetArm=true;renderAdmin();setTimeout(()=>{if(S.resetArm){S.resetArm=false;if(location.hash==='#admin')renderAdmin()}},4000);return}
+  S.resetArm=false;S.issues=seed();for(const i of S.issues){i.comments=seedCm(i);i.confirms=0;i.reopened=0}S.voted=[];S.flagged=[];save();S.counted=false;route();toast('Demo data reset to the sample reports');return}
+ if(t.closest('#theme')){const n=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.cf=n;try{localStorage.setItem('campusfix.theme',n)}catch(_){}themeBtn();return}
+ if(t.closest('#role')){S.role=S.role==='admin'?'student':'admin';save();route();toast(S.role==='admin'?'Admin office view: reply officially, change status, moderate comments':'Student view');return}
+ if(x=t.closest('[data-fd]')){S.ff.dept=x.dataset.fd;renderFeed();return}
+ if(x=t.closest('[data-fs]')){S.ff.sort=x.dataset.fs;renderFeed();return}
+ const cmOf=cid=>{for(const i of S.issues){const c=(i.comments||[]).find(c=>c.id===cid);if(c)return c}};
+ if(x=t.closest('[data-flag]')){const c=cmOf(x.dataset.flag);if(c&&!S.flagged.includes(c.id)){c.flags=(c.flags||0)+1;S.flagged.push(c.id);save();route();toast('Comment reported to the admin office')}return}
+ if(x=t.closest('[data-rmc]')){const c=cmOf(x.dataset.rmc);if(c){c.hidden=true;save();route();toast('Comment removed')}return}
+ if(x=t.closest('[data-keep]')){const c=cmOf(x.dataset.keep);if(c){c.flags=0;save();route();toast('Comment kept')}return}
+ if(x=t.closest('[data-confirm]')){const i=S.issues.find(i=>i.id===x.dataset.confirm);if(i&&!S.voted.includes('c:'+i.id)){i.confirms=(i.confirms||0)+1;S.voted.push('c:'+i.id);save();route();toast('Thanks for confirming the fix')}return}
+ if(x=t.closest('[data-reopen]')){const i=S.issues.find(i=>i.id===x.dataset.reopen);if(i){i.status='open';i.fixedAt=null;i.reopened=(i.reopened||0)+1;(i.comments??=[]).push({id:'c'+Date.now().toString(36),sys:true,text:'Reopened: someone reports it is still broken',at:Date.now()});save();route();toast('Reopened and sent back to the admin office')}return}
+ if(x=t.closest('[data-jump]')){const r=roomById(x.dataset.jump);const[dd,ff]=x.dataset.jump.split('-');S.dept=dd;S.floor=+ff;S.room=r.id;S.form=false;if(location.hash==='#'+dd)route();else location.hash=dd;return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true;const x=e.target.closest?.('.plan [data-id]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(x.dataset.id);setTimeout(()=>$('#panel button')?.focus(),0)}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.name==='cat'){S.draft.cat=t.value;renderPanel();$(`#rf input[value="${CSS.escape(t.value)}"]`)?.focus();return}
+ if(t.name==='urg')S.draft.urg=t.value;if(t.id==='ftext')S.draft.text=t.value;if(t.id==='fby')S.draft.by=t.value;
+ if(t.id==='fanon'){S.draft.anon=t.checked;renderPanel();$('#fanon')?.focus();return}
+ if(t.id==='ctext')S.cdraft.text=t.value;if(t.id==='cby')S.cdraft.by=t.value;
+ if(t.id==='canon'){S.cdraft.anon=t.checked;renderIssue(S.cur);$('#canon')?.focus();return}
+ if(t.id==='fq'){S.f.q=t.value;const L=$('#inbox');renderAdmin();const q=$('#fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='fphoto'){const files=[...t.files].slice(0,4-S.photos.length);for(const f of files){try{S.photos.push(await shrink(f))}catch(_){toast('That file could not be read as a photo')}}renderPanel();return}
+ if(['fdept','fst','fcat'].includes(t.id)){S.f[{fdept:'dept',fst:'st',fcat:'cat'}[t.id]]=t.value;renderAdmin();return}
+ if(t.dataset.st)setStatus(t.dataset.st,t.value)});
+document.addEventListener('submit',e=>{
+ if(e.target.id==='cf'){e.preventDefault();const i=S.issues.find(x=>x.id===S.cur),c=S.cdraft,adm=S.role==='admin',txt=c.text.trim();
+  if(!txt){S.cerr='Write something first.';renderIssue(S.cur);return}
+  if(BAD.test(txt)){S.cerr='Please keep it respectful: remove the offensive word and try again.';renderIssue(S.cur);return}
+  (i.comments??=[]).push({id:'c'+Date.now().toString(36),by:adm?'Admin office':(c.anon?'':c.by.trim()),anon:!adm&&c.anon,admin:adm,text:txt,at:Date.now(),flags:0});
+  S.cdraft.text='';S.cerr='';save();renderIssue(S.cur);toast(adm?'Official reply posted':'Comment posted');return}
+ if(e.target.id!=='rf')return;e.preventDefault();
+ const D_=S.draft;if(!D_.cat){S.err='Pick what kind of problem it is.';renderPanel();return}if(!D_.text.trim()&&!S.photos.length){S.err='Add a short description or a photo.';renderPanel();return}
+ if(BAD.test(D_.text)){S.err='Please keep it respectful: remove the offensive word and try again.';renderPanel();return}
+ const r=roomById(S.room),rep={by:D_.anon?'':D_.by.trim(),anon:D_.anon,text:D_.text.trim()||'Photo attached',urg:D_.urg,photos:[...S.photos],at:Date.now()};
+ let i=S.issues.find(x=>x.room===r.id&&x.cat===D_.cat&&active(x)),msg;
+ if(i){i.reports.push(rep);msg=`Added to the existing ticket: now ${i.reports.length} reports`}
+ else{i={id:'r'+Date.now().toString(36),dept:S.dept,floor:S.floor,room:r.id,roomName:r.n,cat:D_.cat,at:rep.at,status:'open',fixedAt:null,votes:0,confirms:0,reopened:0,comments:[],reports:[rep]};S.issues.unshift(i);msg=`Sent to the admin office: ${r.n}, ${FL[S.floor]}`}
+ if(!save()){rep.photos=[];save();msg+=' (photos too large to keep in this browser)'}
+ S.form=false;S.photos=[];S.err='';S.draft={cat:'',urg:'Medium',text:'',by:D_.by,anon:D_.anon};
+ S.drop=r.id;renderDept();S.drop=null;toast(msg)});
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail?.setRows?.('#inbox',S.issues.map(i=>({School:deptOf(i.dept).code,Floor:FL[i.floor],Room:i.roomName,Category:i.cat,Status:ST[i.status],Reports:i.reports.length,'First report':i.reports[0].text}))));
+
+const curTheme=()=>{const r=document.documentElement;if(r.dataset.cf)return r.dataset.cf;if(r.dataset.theme==='light'||r.dataset.theme==='dark')return r.dataset.theme;return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
+const SUN='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const MOON='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>';
+const themeBtn=()=>{const d=curTheme()==='dark';$('#theme').innerHTML=(d?SUN:MOON)+(d?'Light':'Dark');$('#theme').setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme')};
+try{const th=localStorage.getItem('campusfix.theme');if(th)document.documentElement.dataset.cf=th}catch(_){}
+themeBtn();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeBtn);
+new MutationObserver(themeBtn).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const start=data=>{
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
+ S.issues=saved?.issues?.length?saved.issues:seed();S.voted=saved?.voted||[];S.flagged=saved?.flagged||[];S.role=saved?.role||'student';
+ S.issues=S.issues.filter(i=>roomById(i.room));
+ for(const i of S.issues){const r=roomById(i.room);if(r.n!==i.roomName&&i.dept==='seecs')i.roomName=r.n;if(!i.comments)i.comments=i.sample?seedCm(i):[];i.confirms??=0;i.reopened??=0}
+ save();
+ if(data&&data.v){S.dept=data.dept;S.floor=data.floor|0;S.room=data.room;S.form=!!data.form;Object.assign(S.draft,data.draft||{});if(data.cur){S.cur=data.cur;Object.assign(S.cdraft,data.cdraft||{})}}
+ route()};
+window.claude?.hot?.snapshot?.(()=>({v:1,dept:S.dept,floor:S.floor,room:S.room,form:S.form,draft:S.draft,cur:S.cur,cdraft:S.cdraft}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
