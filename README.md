@@ -2,6 +2,11 @@
 
 CampusFix is a web app where students and staff report broken things on the NUST H-12 campus by tapping the exact room on a floor plan, adding photos and a comment. Reports go to an admin office inbox, duplicate reports are merged into one ticket, and an analytics page shows where problems keep coming back.
 
+**Live app:** https://ibrahim-ak19.github.io/campusfix/
+**Repository:** https://github.com/ibrahim-ak19/campusfix
+
+<img src="campusfix-qr.png" alt="QR code linking to the live CampusFix app" width="180">
+
 ## Project members
 
 | Name | Registration no. | Role |
@@ -92,7 +97,9 @@ The app is a static site, so it can be deployed for free:
 - **GitHub Pages:** push the repo, then go to Settings → Pages → Deploy from branch → `main` / root.
 - **Netlify or Vercel:** import the GitHub repo; there is no build command, and the publish directory is `/`.
 
-Live link:
+CampusFix is deployed on GitHub Pages from the `main` branch. Every push to `main` updates the site within about a minute.
+
+Live link: https://ibrahim-ak19.github.io/campusfix/
 
 ## References
 
