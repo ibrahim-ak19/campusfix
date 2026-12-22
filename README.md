@@ -11,8 +11,8 @@ CampusFix is a web app where students and staff report broken things on the NUST
 
 | Name | Registration no. | Role |
 |------|------------------|------|
-|      |                  |      |
-|      |                  |      |
+|Syed Ibrahim Ali Akbar 594250      |    Griup Lead              |      |
+| Muhammad Yousha Khalid     |     620504             |      |
 |      |                  |      |
 
 ## Introduction and motivation
