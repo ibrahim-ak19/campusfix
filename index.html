@@ -485,9 +485,13 @@ const C={on:false,db:null,fs:null,sent:{},pending:false,quiet:true};
 function setLive(on,why){C.on=on;const el=$('#live');if(!el)return;el.classList.toggle('on',on);el.lastChild.textContent=on?'Live':'This device';el.title=on?'Connected: reports, comments and status changes are shared with everyone in real time':`Not connected${why?' ('+why+')':''}: reports are saved in this browser only`}
 function syncErr(e){console.warn('CampusFix sync:',e);if(C.on){setLive(false,e?.code||'error');toast('Lost connection to the shared database. Saving on this device for now.')}}
 function fit(i){let j=JSON.stringify(i);for(const r of i.reports){if(j.length<900000)break;if(r.photos?.length){r.photos=r.photos.slice(0,1);j=JSON.stringify(i)}}return j}
-function syncPush(){if(!C.on)return;const ids=new Set(S.issues.map(i=>i.id));
- for(const i of S.issues){const j=fit(i);if(C.sent[i.id]!==j){C.sent[i.id]=j;C.fs.setDoc(C.fs.doc(C.db,'issues',i.id),JSON.parse(j)).catch(syncErr)}}
- for(const id of Object.keys(C.sent))if(!ids.has(id)){delete C.sent[id];C.fs.deleteDoc(C.fs.doc(C.db,'issues',id)).catch(syncErr)}}
+function syncPush(){if(!C.on)return;const ids=new Set(S.issues.map(i=>i.id)),ops=[];
+ for(const i of S.issues){const j=fit(i);if(C.sent[i.id]!==j){C.sent[i.id]=j;ops.push([i.id,j])}}
+ for(const id of Object.keys(C.sent))if(!ids.has(id)){delete C.sent[id];ops.push([id,null])}
+ // batched writes: everyone sees a reset or a big change arrive at once; chunks stay under Firestore's request size limit
+ let b=null,n=0,sz=0;const flush=()=>{if(b){b.commit().catch(syncErr);b=null;n=0;sz=0}};
+ for(const [id,j] of ops){if(!b)b=C.fs.writeBatch(C.db);const ref=C.fs.doc(C.db,'issues',id);if(j===null)b.delete(ref);else b.set(ref,JSON.parse(j));n++;sz+=j?j.length:50;if(n>=400||sz>4e6)flush()}
+ flush()}
 function applyRemote(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'&&a.type!=='checkbox'&&a.type!=='radio'){C.pending=true;return}C.pending=false;if(location.hash!=='#game')refresh()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(C.pending)applyRemote()},60));
 async function connect(){
