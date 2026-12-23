@@ -440,14 +440,18 @@ function getFloor(d,f){const key=d.id+f;if(PC[key])return PC[key];
  const lab=()=>it('lab',1.4,d.labs[(li++)%d.labs.length]),cls=()=>it('class',1),off=()=>it('office',.9,top?'HOD Office':'Faculty Offices'),mix=()=>r()<.35?lab():cls();
  let strips=[],way,decor='',outline,wl,over='';
  if(d.tpl==='seecs'){
-  strips=[{x:40,y:40,w:260,h:540,dir:'v',door:'e',items:[lab(),lab()].map((x,j)=>({...x,n:d.labs[f*2+j]}))},
+  const up=f>0,labs=(a,b)=>[it('lab',1,a),it('lab',1,b)];
+  strips=[up?{x:40,y:40,w:260,h:240,dir:'h',door:'s',items:labs('Computer Lab 1','Computer Lab 2')}:{x:40,y:40,w:260,h:540,dir:'v',door:'e',items:labs(d.labs[0],d.labs[1])},
    {x:300,y:40,w:70,h:220,dir:'v',door:'e',items:[f===0?it('wcf',1,'Ladies'):it('wcm',1,'Gents (L)'),it('stairs',1.4,'Left stairs')]},
    {x:370,y:40,w:140,h:540,dir:'h',door:null,items:[it('lobby',1,f===0?'Entrance Lounge':'Upper Lounge')]},
    {x:510,y:40,w:70,h:220,dir:'v',door:'w',items:[it('wcm',1,f===0?'Gents':'Gents (R)'),it('stairs',1.4,'Right stairs')]},
-   {x:660,y:40,w:300,h:240,dir:'h',door:'s',items:[cls(),cls(),cls()]},
-   {x:660,y:340,w:300,h:240,dir:'h',door:'n',items:[cls(),cls(),cls()]}];
+   // upstairs the sides swap: CR-10 to CR-12 on top, CR-7 to CR-9 below
+   {x:660,y:up?340:40,w:300,h:240,dir:'h',door:up?'n':'s',items:[cls(),cls(),cls()]},
+   {x:660,y:up?40:340,w:300,h:240,dir:'h',door:up?'s':'n',items:[cls(),cls(),cls()]}];
+  // added last so existing room ids (and the tickets attached to them) stay the same
+  if(up)strips.push({x:40,y:340,w:260,h:240,dir:'h',door:'n',added:true,items:labs('Computer Lab 3','Computer Lab 4')});
   if(f===0)strips.push({x:580,y:40,w:80,h:100,dir:'h',door:'s',items:[it('kiosk',1,'Khaapa')]});
-  way=f===0?'M580 140H660V280H960V340H660V580H580Z':'M580 40H660V280H960V340H660V580H580Z';wl=[620,175];outline='M40 40H960V580H40Z';
+  way=f===0?'M580 140H660V280H960V340H660V580H580Z':'M580 40H660V280H960V340H660V580H580ZM40 280H300V340H40Z';wl=[620,175];outline='M40 40H960V580H40Z';
   decor=f===0?`<rect x="400" y="580" width="80" height="40" fill="var(--path)"/>`:'';
   if(f===0)over=`<rect x="400" y="575" width="80" height="10" style="fill:light-dark(${T.lobby[1]},${T.lobby[2]})"/><path d="M400 580A40 40 0 0 1 440 540V580M480 580A40 40 0 0 0 440 540" fill="none" stroke="var(--wall)" stroke-width="1.6"/><text x="440" y="612" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Main entrance (double doors)</text>`}
  else if(d.tpl==='spine'){
@@ -471,8 +475,8 @@ function getFloor(d,f){const key=d.id+f;if(PC[key])return PC[key];
  for(const s of strips){const tot=s.items.reduce((a,b)=>a+b.w,0);let p=0;
   for(const t of s.items){const len=(s.dir==='h'?s.w:s.h)*t.w/tot;const R=s.dir==='h'?{x:s.x+p,y:s.y,w:len,h:s.h}:{x:s.x,y:s.y+p,w:s.w,h:len};p+=len;
    let n=t.n;if(t.t==='class')n=d.tpl==='seecs'?`CR-${f*6+(++cn)}`:`CR-${f===0?'G':f}${String(++cn).padStart(2,'0')}`;if(t.t==='wcm'&&!n)n='Washroom (M)';if(t.t==='wcf'&&!n)n='Washroom (F)';if(t.t==='lift')n='Lift';
-   rooms.push({...R,id:`${d.id}-${f}-${i++}`,t:t.t,n,door:s.door,p:`M${R.x} ${R.y}h${R.w}v${R.h}h${-R.w}Z`,lx:R.x+R.w/2,ly:R.y+R.h/2})}}
- if(d.tpl==='seecs'){const lo=rooms.find(r=>r.t==='lobby');Object.assign(lo,{p:'M370 40H510V260H580V580H300V260H370Z',lx:440,ly:420});rooms[0].dpos=290}
+   rooms.push({...R,id:`${d.id}-${f}-${i++}`,t:t.t,n,door:s.door,added:s.added,p:`M${R.x} ${R.y}h${R.w}v${R.h}h${-R.w}Z`,lx:R.x+R.w/2,ly:R.y+R.h/2})}}
+ if(d.tpl==='seecs'){const lo=rooms.find(r=>r.t==='lobby');Object.assign(lo,{p:'M370 40H510V260H580V580H300V260H370Z',lx:440,ly:420});if(f===0)rooms[0].dpos=290}
  rooms.push({id:`${d.id}-${f}-hall`,t:'way',n:'Hallway',p:way,lx:wl[0],ly:wl[1],way:true,...(d.tpl==='seecs'?{px:620,py:230}:{})});
  return PC[key]={rooms,outline,decor,over}}
 const roomById=id=>{const[dd,ff]=id.split('-');const d=D.find(x=>x.id===dd);return d&&getFloor(d,+ff).rooms.find(r=>r.id===id)};
@@ -544,7 +548,7 @@ function seed(){
  const catFor=t=>{const x=r();if(t==='wcm'||t==='wcf')return x<.6?'Plumbing':'Cleanliness';if(t==='lab')return x<.4?'Wi-Fi & IT':x<.75?'Electrical':'AC & fans';if(t==='class'||t==='hall')return x<.3?'Furniture':x<.55?'AC & fans':x<.8?'Wi-Fi & IT':'Electrical';if(t==='way')return x<.5?'Electrical':x<.8?'Cleanliness':'Other';if(t==='cafe')return x<.6?'Cleanliness':'Plumbing';const o=['Electrical','Furniture','AC & fans','Wi-Fi & IT','Other'];return o[Math.floor(x*o.length)]};
  const W=[0,0,0,1,1,1,2,3,4,5,6,7,7];
  for(let k=0;k<44;k++){
-  const d=D[W[Math.floor(r()*W.length)]],f=Math.floor(r()*d.floors),rs=getFloor(d,f).rooms.filter(x=>x.t!=='stairs'&&x.t!=='lift');
+  const d=D[W[Math.floor(r()*W.length)]],f=Math.floor(r()*d.floors),rs=getFloor(d,f).rooms.filter(x=>x.t!=='stairs'&&x.t!=='lift'&&!x.added);
   const wc=rs.filter(x=>x.t==='wcm'||x.t==='wcf');const room=r()<.33&&wc.length?wc[Math.floor(r()*wc.length)]:rs[Math.floor(r()*rs.length)];
   const cat=catFor(room.t);if(out.some(i=>i.room===room.id&&i.cat===cat))continue;
   const age=r()*30*DAY,at=now-age,p=r();let status='open',fixedAt=null;
