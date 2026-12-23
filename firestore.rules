@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The admin account's User UID (Firebase console > Authentication > Users)
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in ['i3F9SkHrdJfljPjJdstzJVFOlvL2'];
+    }
+
+    // Every ticket must have the right shape
+    function valid(id) {
+      let d = request.resource.data;
+      return d.id == id
+        && d.keys().hasAll(['id', 'dept', 'floor', 'room', 'cat', 'status', 'reports', 'comments'])
+        && d.status in ['open', 'progress', 'fixed']
+        && d.reports is list && d.reports.size() <= 200
+        && d.comments is list && d.comments.size() <= 500;
+    }
+
+    // Anyone may send a new report
+    function newTicket() {
+      let d = request.resource.data;
+      return d.status == 'open' && d.reports.size() == 1 && d.comments.size() == 0;
+    }
+
+    // Anyone may add to a ticket, but not change its progress or what others wrote
+    function addsOnly() {
+      let n = request.resource.data;
+      let o = resource.data;
+      let newReports = n.reports.removeAll(o.reports);
+      let newComments = n.comments.removeAll(o.comments);
+      return n.diff(o).affectedKeys().hasOnly(
+          ['reports', 'comments', 'votes', 'confirms', 'reopened', 'status', 'fixedAt', 'cflags'])
+        && n.reports.hasAll(o.reports) && newReports.size() <= 1
+        && n.reports.size() <= o.reports.size() + 1
+        && n.comments.hasAll(o.comments) && newComments.size() <= 1
+        && n.comments.size() <= o.comments.size() + 1
+        && (newComments.size() == 0 || newComments[0].get('admin', false) == false)
+        && n.get('votes', 0) <= o.get('votes', 0) + 1
+        && n.get('votes', 0) >= o.get('votes', 0)
+        && ((n.status == o.status && n.get('fixedAt', null) == o.get('fixedAt', null))
+            || (o.status == 'fixed' && n.status == 'open'));   // "Still broken" reopens a ticket
+    }
+
+    match /issues/{id} {
+      allow read: if true;
+      allow create: if valid(id) && (isAdmin() || newTicket());
+      allow update: if valid(id) && (isAdmin() || addsOnly());
+      allow delete: if isAdmin();
+    }
+
+    // The app reads its own entry here after sign-in to confirm the account is an admin
+    match /admins/{uid} {
+      allow get: if isAdmin() && request.auth.uid == uid;
+    }
+  }
+}

@@ -51,7 +51,7 @@ Leaking taps, dead lights and broken chairs often stay broken for weeks. Reporti
 - **Campus feed:** all issues across NUST sorted by latest activity or most backed, filterable by school.
 - **Fix confirmation:** when an issue is marked fixed, people can confirm it works, or press "Still broken" to reopen it and send it back to the admin office.
 - **Moderation:** a word filter blocks offensive comments, anyone can report a comment, and the admin office can remove or keep it. The upload form reminds people to photograph the problem, not people.
-- **Student / admin switch:** a button in the header switches between the student view and the admin office view, for demos.
+- **Admin login:** the admin office signs in with an email and password. Only that account can change a ticket's progress, post official replies, remove comments or reset the data. Students don't need an account.
 - **Admin office inbox:** all tickets ranked by number of reports, urgency and age, with every photo and comment, filters, search and status control (Reported → In progress → Fixed).
 - **Analytics dashboard:** see the next section.
 - **Fix-it Rush minigame:** a 45-second game on the SEECS ground floor plan. Faults such as leaking taps, flickering lights and broken chairs pop up; tap them before their timer ring runs out. Fast fixes build a combo, three misses end the shift, and the best score is saved.
@@ -78,8 +78,9 @@ Leaking taps, dead lights and broken chairs often stay broken for weeks. Reporti
 
 - A single-page app in one `index.html` file with no build step and no framework.
 - **Live shared database:** reports, photos, comments and status changes are stored in Google Cloud Firestore. Every open copy of the app subscribes to the `issues` collection, so a report sent from one phone appears on every other screen within a second or two, with a "New report just came in" alert. The header shows **Live** when connected.
+- **Admin sign-in:** Firebase Authentication with email and password.
 - **Offline fallback:** if the database can't be reached, the app keeps working and saves to the browser's localStorage. The header then shows **This device**.
-- **Security rules** in Firestore only accept properly shaped tickets: required fields, a valid status, and size limits on reports and comments.
+- **Security rules** in Firestore ([`firestore.rules`](firestore.rules)) check every change on the server. Anyone can send a report or add to a ticket, but nobody except the signed-in admin can change its progress, post as the admin office, or delete it. Tickets must also have the required fields and stay within size limits.
 - Floor plans are data: each school has a template (`spine`, `courtyard`, `L`, or a custom `seecs` layout drawn from a student's description) and a list of labs. Plans are generated from this data, so adding a building or swapping in a real layout means editing data, not drawing code.
 - Data model: an **issue** (school, floor, room, category, status, timestamps) holds a list of **reports** (name, text, urgency, photos, time).
 - Future work: NUST login (LMS/Qalam) so only students and staff can post, photo storage in Firebase Storage, and email or SMS notifications to maintenance staff.
@@ -125,10 +126,10 @@ Each report records school, floor, room, category, urgency, time reported and ti
 **Using the app:**
 
 - Pick a school on the home page, choose a floor, tap a room, then press **Report a problem here**.
-- Press **Viewing as student** in the header to switch to the admin office view, where you can reply officially and change ticket status.
+- Admin office: press **Admin login** in the header and sign in. You can then reply officially and change ticket status.
 - **Admin inbox → Reset demo data** (tap twice) puts the sample reports back for everyone.
 
-**Database:** the app is already connected to our Firebase project, so no setup is needed. If you want to use your own Firebase project instead, create one at console.firebase.google.com, add a Firestore database and a web app, and replace the `FB` config object near the top of the script in `index.html` with your own. When the app can't reach the database, the header shows **This device** and reports are saved in your browser only.
+**Database:** the app is already connected to our Firebase project, so no setup is needed. If you want to use your own Firebase project instead, create one at console.firebase.google.com, add a Firestore database and a web app, and replace the `FB` config object in the script in `index.html` with your own. Then turn on Email/Password under Authentication, add an admin user, put that user's UID in `firestore.rules`, and publish those rules in the Firestore console. When the app can't reach the database, the header shows **This device** and reports are saved in your browser only.
 
 ## Deployment
 

@@ -121,7 +121,7 @@ legend,.lbl{font-weight:700;margin-bottom:8px;display:block;padding:0}
 .chips span{display:inline-flex;align-items:center;min-height:40px;padding:6px 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
 .chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
-textarea,input[type=text],input[type=search],select{width:100%;font:16px "DM Sans",sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea,input[type=text],input[type=search],input[type=email],input[type=password],select{width:100%;font:16px "DM Sans",sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 textarea{min-height:90px;resize:vertical}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;cursor:pointer;display:block;font-weight:600;background:var(--bg)}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
@@ -306,13 +306,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <nav>
     <a href="#" data-nav="home">Campus</a>
     <a href="#feed" data-nav="feed">Feed</a>
-    <a href="#admin" data-nav="admin">Admin inbox <b id="navcount"></b></a>
+    <a href="#admin" data-nav="admin" id="navadmin" style="display:none">Admin inbox <b id="navcount"></b></a>
     <a href="#analytics" data-nav="analytics">Analytics</a>
     <a href="#game" data-nav="game">Fix-it Rush</a>
     <a href="#about" data-nav="about">About</a>
   </nav>
   <button class="role" id="theme" aria-label="Switch theme"></button>
-  <button class="role" id="role" aria-pressed="false" title="Switch between student and admin office view">Viewing as student</button>
+  <button class="role" id="role">Admin login</button>
 </div></header>
 
 <main>
@@ -346,7 +346,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     </section>
     <section>
       <h2>A community, with anonymous posting</h2>
-      <p>Every issue has its own discussion where students add details and the admin office posts official replies, marked with a badge. Anyone can post anonymously, because people are often reluctant to put their name on a complaint. To keep it respectful, comments pass a word filter, anyone can report a comment, and the admin office can remove it. Photos should show the problem, not people. In the full version, users sign in with their NUST email, so anonymous posts are hidden from other students but still traceable by the admin office if they are abused.</p>
+      <p>Every issue has its own discussion where students add details and the admin office posts official replies, marked with a badge. Anyone can post anonymously, because people are often reluctant to put their name on a complaint. To keep it respectful, comments pass a word filter, anyone can report a comment, and the admin office can remove it. Photos should show the problem, not people. The admin office signs in with its own account, and the database only lets that account change a ticket's progress, remove comments or delete tickets. In the full version, students would also sign in with their NUST email, so anonymous posts are hidden from other students but still traceable by the admin office if they are abused.</p>
     </section>
     <section>
       <h2>Who uses it</h2>
@@ -487,8 +487,10 @@ const S={issues:[],voted:[],flagged:[],role:'student',dept:null,floor:0,room:nul
 const FB={apiKey:"AIzaSyCjd3QH4VFLzKIKKaiu2KQFun52OjpYbbw",authDomain:"campusfix-171d3.firebaseapp.com",projectId:"campusfix-171d3",storageBucket:"campusfix-171d3.firebasestorage.app",messagingSenderId:"860620249580",appId:"1:860620249580:web:eb8144cccc8f58632548c9"};
 const C={on:false,db:null,fs:null,sent:{},pending:false,quiet:true};
 function setLive(on,why){C.on=on;const el=$('#live');if(!el)return;el.classList.toggle('on',on);el.lastChild.textContent=on?'Live':'This device';el.title=on?'Connected: reports, comments and status changes are shared with everyone in real time':`Not connected${why?' ('+why+')':''}: reports are saved in this browser only`}
-function syncErr(e){console.warn('CampusFix sync:',e);if(C.on){setLive(false,e?.code||'error');toast('Lost connection to the shared database. Saving on this device for now.')}}
-function fit(i){let j=JSON.stringify(i);for(const r of i.reports){if(j.length<900000)break;if(r.photos?.length){r.photos=r.photos.slice(0,1);j=JSON.stringify(i)}}return j}
+function syncErr(e){if(e?.code==='permission-denied'&&C.on){console.warn('CampusFix sync:',e);toast('That change was not saved. The ticket may have just changed, so please try again.');return}console.warn('CampusFix sync:',e);if(C.on){setLive(false,e?.code||'error');toast('Lost connection to the shared database. Saving on this device for now.')}}
+const fit=i=>JSON.stringify(i);
+// Firestore documents are limited to 1 MB: drop photos from the new report only, never from earlier ones
+function trimNew(i,rep){let cut=0;while(rep.photos.length&&JSON.stringify(i).length>900000){rep.photos.pop();cut++}return cut}
 function syncPush(){if(!C.on)return;const ids=new Set(S.issues.map(i=>i.id)),ops=[];
  for(const i of S.issues){const j=fit(i);if(C.sent[i.id]!==j){C.sent[i.id]=j;ops.push([i.id,j])}}
  for(const id of Object.keys(C.sent))if(!ids.has(id)){delete C.sent[id];ops.push([id,null])}
@@ -501,23 +503,45 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(C.pending)applyRemot
 async function connect(){
  try{const base='https://www.gstatic.com/firebasejs/10.12.2/';
   const [app,fs]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-firestore.js')]);
-  C.fs=fs;C.db=fs.getFirestore(app.initializeApp(FB));let first=true;
+  C.fs=fs;const fb=app.initializeApp(FB);C.db=fs.getFirestore(fb);connectAuth(fb,base);let first=true;
   fs.onSnapshot(fs.collection(C.db,'issues'),snap=>{
-   if(first){first=false;setLive(true);
-    if(snap.empty){S.issues=seed();for(const i of S.issues){i.comments=seedCm(i);i.confirms=0;i.reopened=0}C.sent={};save();refresh();return}}
+   if(snap.empty&&snap.metadata.fromCache){setLive(false,'offline');return} // no server answer yet: keep the local copy
+   if(first||!C.on){first=false;setLive(true)}
    if(snap.metadata.hasPendingWrites)return;
    const before=S.issues.reduce((a,i)=>a+i.reports.length,0),list=snap.docs.map(d=>d.data()).filter(i=>roomById(i.room)).sort((a,b)=>b.at-a.at);
    C.sent={};for(const i of list)C.sent[i.id]=JSON.stringify(i);
-   S.issues=list;try{localStorage.setItem(KEY,JSON.stringify({issues:S.issues,voted:S.voted,flagged:S.flagged,role:S.role}))}catch(_){}
+   S.issues=list;try{localStorage.setItem(KEY,JSON.stringify({issues:S.issues,voted:S.voted,flagged:S.flagged}))}catch(_){}
    const after=S.issues.reduce((a,i)=>a+i.reports.length,0);
    if(after>before&&!C.quiet){let nw=null;for(const i of list)for(const r of i.reports)if(!nw||r.at>nw.r.at)nw={i,r};if(nw&&Date.now()-nw.r.at<60000)toast(`New report just came in: ${nw.i.roomName}, ${deptOf(nw.i.dept).code}`)}
    C.quiet=false;applyRemote()},e=>{first=false;syncErr(e);setLive(false,e?.code||'error')});
  }catch(e){console.warn('CampusFix: shared database unavailable, using this browser only',e);setLive(false,'offline')}}
-const save=()=>{syncPush();try{localStorage.setItem(KEY,JSON.stringify({issues:S.issues,voted:S.voted,flagged:S.flagged,role:S.role}));return true}catch(e){return false}};
+// Admin sign-in (Firebase Authentication). The database rules make the final decision:
+// only the admin account may read admins/<its own id>, so a successful read proves the role.
+async function connectAuth(app,base){
+ try{const au=await import(base+'firebase-auth.js');C.au=au;C.auth=au.getAuth(app);
+  au.onAuthStateChanged(C.auth,async u=>{let ok=false;
+   if(u){try{await C.fs.getDocFromServer(C.fs.doc(C.db,'admins',u.uid));ok=true}catch(e){console.warn('CampusFix admin check:',e?.code);C.loginErr=e?.code==='permission-denied'?'This account is not an admin account.':'Could not check this account. Try again.';await au.signOut(C.auth);return}}
+   const role=ok?'admin':'student';if(role===S.role)return;S.role=role;S.resetArm=false;route();if(ok)toast('Signed in as admin office')})
+ }catch(e){console.warn('CampusFix: sign-in unavailable',e)}}
+const LERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/invalid-email':'That email address does not look right.','auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.','auth/network-request-failed':'No internet connection. Try again.','auth/operation-not-allowed':'Admin sign-in is not switched on yet.','auth/configuration-not-found':'Admin sign-in is not switched on yet.'};
+function renderLogin(){if($('#lf'))return; // keep what is being typed when live updates arrive
+ $('#v-admin').innerHTML=`<section class="band dashhead"><div class="wrap"><h1>Admin office login</h1><p>For NUST admin office staff only. Students can report problems and comment without signing in.</p></div></section>
+<section class="band"><div class="wrap"><form id="lf" class="box" style="max-width:440px" novalidate>
+<label class="lbl" for="lemail" style="margin-top:0">Email</label><input id="lemail" type="email" autocomplete="username">
+<label class="lbl" for="lpass">Password</label><input id="lpass" type="password" autocomplete="current-password">
+<p class="err" id="lerr" role="alert" style="margin-top:12px"></p><button class="btn" style="width:100%;margin-top:12px">Sign in</button></form></div></section>`}
+async function login(){const e=$('#lemail').value.trim(),p=$('#lpass').value,say=m=>{const x=$('#lerr');if(x)x.textContent=m},b=$('#lf button');
+ if(!e||!p)return say('Enter your email and password.');if(!C.auth)return say('Sign-in needs a connection to the live site. Check your internet and reload.');
+ say('');b.disabled=true;b.textContent='Signing in…';C.loginErr='';
+ try{await C.au.signInWithEmailAndPassword(C.auth,e,p);for(let k=0;k<100&&S.role!=='admin'&&!C.loginErr;k++)await new Promise(r=>setTimeout(r,100));if(S.role!=='admin')say(C.loginErr||'Could not check this account. Try again.')}
+ catch(x){say(LERR[x?.code]||'Could not sign in. Try again.')}
+ if(b.isConnected){b.disabled=false;b.textContent='Sign in'}}
+const save=()=>{syncPush();try{localStorage.setItem(KEY,JSON.stringify({issues:S.issues,voted:S.voted,flagged:S.flagged}));return true}catch(e){return false}};
 const BAD=/\b(idiot|stupid|dumb|moron|loser|shut up|crap|damn|bloody|kamina|kameena|ullu|gadha|gadhay|bewakoof|harami)\b/i;
 const NAMES=['Ayesha K.','Hamza R.','Fatima N.','Usman A.','Zainab M.','Bilal S.','Hira T.','Ali H.','Maryam J.','Saad Q.','Areeba F.','Taha I.'];
 const who=x=>x.anon||!x.by?'Anonymous':x.by;
 const lastAct=i=>Math.max(i.at,i.fixedAt||0,...i.reports.map(r=>r.at),...(i.comments||[]).map(c=>c.at));
+const nflag=(i,c)=>(c.flags||0)+(i.cflags?.[c.id]||0);
 const realCm=i=>(i.comments||[]).filter(c=>!c.sys&&!c.hidden);
 function seedCm(i){
  const r=rng(hsh(i.id+'c')),now=Date.now(),out=[];
@@ -720,11 +744,12 @@ function renderDept(){
 
 /* ---------- admin inbox ---------- */
 function renderAdmin(){
+ if(S.role!=='admin')return renderLogin();
  const F=S.f;let L=S.issues.filter(i=>(!F.dept||i.dept===F.dept)&&(F.st==='all'||(F.st==='active'?active(i):i.status===F.st))&&(!F.cat||i.cat===F.cat)&&(!F.q||(i.roomName+' '+i.reports.map(r=>r.text).join(' ')).toLowerCase().includes(F.q.toLowerCase())));
  L.sort((a,b)=>active(b)-active(a)||prio(b)-prio(a));
  const newc=S.issues.filter(i=>i.status==='open').length,multi=S.issues.filter(i=>active(i)&&i.reports.length>1).length;
  $('#v-admin').innerHTML=`<section class="band dashhead"><div class="wrap"><h1>Admin office inbox</h1><p>Every report lands here. Reports of the same problem in the same room are merged into one ticket, ranked by how many people flagged it and how urgent it is.</p>
- <div class="kpis"><div class="kpi"><b>${newc}</b><span>new, not yet picked up</span></div><div class="kpi"><b>${S.issues.filter(i=>i.status==='progress').length}</b><span>in progress</span></div><div class="kpi"><b>${multi}</b><span>tickets with several reports</span></div><div class="kpi"><b>${S.issues.filter(i=>active(i)&&urgIdx(i)===2).length}</b><span>marked urgent</span></div><div class="kpi"><b>${S.issues.reduce((a,i)=>a+(i.comments||[]).filter(c=>c.flags&&!c.hidden).length,0)}</b><span>flagged comments to review</span></div></div></div></section>
+ <div class="kpis"><div class="kpi"><b>${newc}</b><span>new, not yet picked up</span></div><div class="kpi"><b>${S.issues.filter(i=>i.status==='progress').length}</b><span>in progress</span></div><div class="kpi"><b>${multi}</b><span>tickets with several reports</span></div><div class="kpi"><b>${S.issues.filter(i=>active(i)&&urgIdx(i)===2).length}</b><span>marked urgent</span></div><div class="kpi"><b>${S.issues.reduce((a,i)=>a+(i.comments||[]).filter(c=>nflag(i,c)&&!c.hidden).length,0)}</b><span>flagged comments to review</span></div></div></div></section>
  <section class="band"><div class="wrap"><div class="filters" style="margin-top:0">
  <select id="fdept" aria-label="School"><option value="">All schools</option>${D.map(d=>`<option value="${d.id}" ${F.dept===d.id?'selected':''}>${d.code}</option>`).join('')}</select>
  <select id="fst" aria-label="Status">${[['active','Open and in progress'],['open','Reported'],['progress','In progress'],['fixed','Fixed'],['all','All']].map(([v,l])=>`<option value="${v}" ${F.st===v?'selected':''}>${l}</option>`).join('')}</select>
@@ -735,8 +760,8 @@ function renderAdmin(){
 const GRP=[['open','New','Not picked up yet: start here'],['progress','In progress','Someone is working on these'],['fixed','Fixed','Done: waiting for students to confirm']];
 const CI={Plumbing:'🚰',Electrical:'💡',Furniture:'🪑','AC & fans':'🌀','Wi-Fi & IT':'📶',Cleanliness:'🧹',Other:'🔧'};
 const plevel=i=>{const p=prio(i);return p>=16?['High','hi']:p>=9?['Medium','md']:['Low','lo']};
-function setStatus(id,v){const i=S.issues.find(i=>i.id===id);if(!i||i.status===v)return;i.status=v;i.fixedAt=v==='fixed'?Date.now():null;(i.comments??=[]).push({id:'c'+Date.now().toString(36),sys:true,text:`Admin office changed status to ${ST[v]}`,at:Date.now()});save();route();toast(`Ticket marked ${ST[v].toLowerCase()}`)}
-function tk(i){const d=deptOf(i.dept),ph=allPhotos(i),n=i.reports.length,[pl,pc]=plevel(i),cm=realCm(i).length,flag=(i.comments||[]).some(c=>c.flags&&!c.hidden);
+function setStatus(id,v){if(S.role!=='admin')return;const i=S.issues.find(i=>i.id===id);if(!i||i.status===v)return;i.status=v;i.fixedAt=v==='fixed'?Date.now():null;(i.comments??=[]).push({id:'c'+Date.now().toString(36),sys:true,text:`Admin office changed status to ${ST[v]}`,at:Date.now()});save();route();toast(`Ticket marked ${ST[v].toLowerCase()}`)}
+function tk(i){const d=deptOf(i.dept),ph=allPhotos(i),n=i.reports.length,[pl,pc]=plevel(i),cm=realCm(i).length,flag=(i.comments||[]).some(c=>nflag(i,c)&&!c.hidden);
  const facts=[`<b>${n}</b> ${n>1?'people reported':'person reported'}`,i.votes?`<b>${i.votes}</b> me too`:'',`first ${ago(i.at)}`,i.status==='fixed'?`fixed ${ago(i.fixedAt)}`:''].filter(Boolean);
  return`<article class="tk s-${i.status}">
  <div class="tk-top"><div class="tk-where"><span class="ci" aria-hidden="true">${CI[i.cat]||'🔧'}</span><div><b>${esc(i.roomName)}</b><span>${esc(d.code)} · ${FL[i.floor]} · ${esc(i.cat)}</span></div></div>
@@ -766,10 +791,10 @@ function renderFeed(){
 function cmH(c){
  if(c.sys)return`<div class="cm sys">${esc(c.text)} · ${ago(c.at)}</div>`;
  if(c.hidden)return`<div class="cm sys">Comment removed by the admin office</div>`;
- const adm=S.role==='admin';
+ const adm=S.role==='admin',nf=nflag(S.issues.find(i=>i.comments?.includes(c))||{},c);
  if(!adm&&S.flagged.includes(c.id))return`<div class="cm sys">You reported this comment. The admin office will review it.</div>`;
- const tools=adm?(c.admin?'':`<button class="link" data-rmc="${c.id}">Remove</button>${c.flags?`<button class="link" data-keep="${c.id}">Keep</button>`:''}`):(c.admin?'':`<button class="link" data-flag="${c.id}">Report</button>`);
- return`<div class="cm ${c.admin?'adm':''}"><div class="who">${c.admin?'Admin office <i class="badge">Official</i>':esc(who(c))}<span>${ago(c.at)}</span>${adm&&c.flags?`<span class="chip u-Urgent">Flagged ×${c.flags}</span>`:''}</div><p>${esc(c.text)}</p>${tools?`<div class="tools">${tools}</div>`:''}</div>`}
+ const tools=adm?(c.admin?'':`<button class="link" data-rmc="${c.id}">Remove</button>${nf?`<button class="link" data-keep="${c.id}">Keep</button>`:''}`):(c.admin?'':`<button class="link" data-flag="${c.id}">Report</button>`);
+ return`<div class="cm ${c.admin?'adm':''}"><div class="who">${c.admin?'Admin office <i class="badge">Official</i>':esc(who(c))}<span>${ago(c.at)}</span>${adm&&nf?`<span class="chip u-Urgent">Flagged ×${nf}</span>`:''}</div><p>${esc(c.text)}</p>${tools?`<div class="tools">${tools}</div>`:''}</div>`}
 
 function renderIssue(id){
  const i=S.issues.find(x=>x.id===id),el=$('#v-issue');
@@ -821,6 +846,7 @@ function renderAnalytics(){
  </div></section>`}
 
 /* ---------- routing ---------- */
+function roleUI(){const a=S.role==='admin';$('#role').textContent=a?'Sign out':'Admin login';$('#navadmin').style.display=a?'':'none'}
 function navCount(){const n=S.issues.filter(i=>i.status==='open').length;$('#navcount').textContent=n||''}
 function route(){
  const h=location.hash.slice(1),d=deptOf(h);const v=d?'dept':h.startsWith('issue-')?'issue':['feed','admin','analytics','about','game'].includes(h)?h:'home';
@@ -828,7 +854,7 @@ function route(){
  if(v!=='game')stopGame();else if(S.last!==h)renderGame();
  const nv={dept:'home',issue:'feed'}[v]||v;
  document.querySelectorAll('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===nv)&&a.setAttribute('aria-current','page'));
- const rb=$('#role');rb.setAttribute('aria-pressed',S.role==='admin');rb.textContent=S.role==='admin'?'Viewing as admin office':'Viewing as student';
+ roleUI();
  if(v==='issue'){const id=h.slice(6);if(S.cur!==id){S.cur=id;S.cdraft.text='';S.cerr=''}}
  if(d){if(S.dept!==d.id){S.dept=d.id;S.floor=0;S.room=null;S.form=false}renderDept()}
  else if(v==='issue')renderIssue(S.cur);else if(v==='feed')renderFeed();
@@ -854,16 +880,16 @@ document.addEventListener('click',e=>{
  if(x=t.closest('[data-vote]')){const i=S.issues.find(i=>i.id===x.dataset.vote);if(i&&!S.voted.includes(i.id)){i.votes=(i.votes||0)+1;S.voted.push(i.id);save();refresh();toast('Thanks, your +1 was added to the ticket')}return}
  if(t.closest('#gstart')){startGame();return}
  if(x=t.closest('[data-setst]')){setStatus(x.dataset.setst,x.dataset.v);return}
- if(t.closest('#reset')){if(!S.resetArm){S.resetArm=true;renderAdmin();setTimeout(()=>{if(S.resetArm){S.resetArm=false;if(location.hash==='#admin')renderAdmin()}},4000);return}
+ if(t.closest('#reset')){if(S.role!=='admin')return;if(!S.resetArm){S.resetArm=true;renderAdmin();setTimeout(()=>{if(S.resetArm){S.resetArm=false;if(location.hash==='#admin')renderAdmin()}},4000);return}
   S.resetArm=false;S.issues=seed();for(const i of S.issues){i.comments=seedCm(i);i.confirms=0;i.reopened=0}S.voted=[];S.flagged=[];save();S.counted=false;route();toast('Demo data reset to the sample reports');return}
  if(t.closest('#theme')){const n=curTheme()==='dark'?'light':'dark';document.documentElement.dataset.cf=n;try{localStorage.setItem('campusfix.theme',n)}catch(_){}themeBtn();return}
- if(t.closest('#role')){S.role=S.role==='admin'?'student':'admin';save();route();toast(S.role==='admin'?'Admin office view: reply officially, change status, moderate comments':'Student view');return}
+ if(t.closest('#role')){if(S.role==='admin')C.au.signOut(C.auth).then(()=>toast('Signed out'));else location.hash='admin';return}
  if(x=t.closest('[data-fd]')){S.ff.dept=x.dataset.fd;renderFeed();return}
  if(x=t.closest('[data-fs]')){S.ff.sort=x.dataset.fs;renderFeed();return}
  const cmOf=cid=>{for(const i of S.issues){const c=(i.comments||[]).find(c=>c.id===cid);if(c)return c}};
- if(x=t.closest('[data-flag]')){const c=cmOf(x.dataset.flag);if(c&&!S.flagged.includes(c.id)){c.flags=(c.flags||0)+1;S.flagged.push(c.id);save();route();toast('Comment reported to the admin office')}return}
+ if(x=t.closest('[data-flag]')){const c=cmOf(x.dataset.flag);if(c&&!S.flagged.includes(c.id)){const i=S.issues.find(i=>i.comments?.includes(c));(i.cflags??={})[c.id]=(i.cflags[c.id]||0)+1;S.flagged.push(c.id);save();route();toast('Comment reported to the admin office')}return}
  if(x=t.closest('[data-rmc]')){const c=cmOf(x.dataset.rmc);if(c){c.hidden=true;save();route();toast('Comment removed')}return}
- if(x=t.closest('[data-keep]')){const c=cmOf(x.dataset.keep);if(c){c.flags=0;save();route();toast('Comment kept')}return}
+ if(x=t.closest('[data-keep]')){const c=cmOf(x.dataset.keep);if(c){c.flags=0;const i=S.issues.find(i=>i.comments?.includes(c));if(i.cflags)delete i.cflags[c.id];save();route();toast('Comment kept')}return}
  if(x=t.closest('[data-confirm]')){const i=S.issues.find(i=>i.id===x.dataset.confirm);if(i&&!S.voted.includes('c:'+i.id)){i.confirms=(i.confirms||0)+1;S.voted.push('c:'+i.id);save();route();toast('Thanks for confirming the fix')}return}
  if(x=t.closest('[data-reopen]')){const i=S.issues.find(i=>i.id===x.dataset.reopen);if(i){i.status='open';i.fixedAt=null;i.reopened=(i.reopened||0)+1;(i.comments??=[]).push({id:'c'+Date.now().toString(36),sys:true,text:'Reopened: someone reports it is still broken',at:Date.now()});save();route();toast('Reopened and sent back to the admin office')}return}
  if(x=t.closest('[data-jump]')){const r=roomById(x.dataset.jump);const[dd,ff]=x.dataset.jump.split('-');S.dept=dd;S.floor=+ff;S.room=r.id;S.form=false;if(location.hash==='#'+dd)route();else location.hash=dd;return}
@@ -881,6 +907,7 @@ document.addEventListener('change',async e=>{const t=e.target;
  if(['fdept','fst','fcat'].includes(t.id)){S.f[{fdept:'dept',fst:'st',fcat:'cat'}[t.id]]=t.value;renderAdmin();return}
  if(t.dataset.st)setStatus(t.dataset.st,t.value)});
 document.addEventListener('submit',e=>{
+ if(e.target.id==='lf'){e.preventDefault();login();return}
  if(e.target.id==='cf'){e.preventDefault();const i=S.issues.find(x=>x.id===S.cur),c=S.cdraft,adm=S.role==='admin',txt=c.text.trim();
   if(!txt){S.cerr='Write something first.';renderIssue(S.cur);return}
   if(BAD.test(txt)){S.cerr='Please keep it respectful: remove the offensive word and try again.';renderIssue(S.cur);return}
@@ -893,6 +920,7 @@ document.addEventListener('submit',e=>{
  let i=S.issues.find(x=>x.room===r.id&&x.cat===D_.cat&&active(x)),msg;
  if(i){i.reports.push(rep);msg=`Added to the existing ticket: now ${i.reports.length} reports`}
  else{i={id:'r'+Date.now().toString(36),dept:S.dept,floor:S.floor,room:r.id,roomName:r.n,cat:D_.cat,at:rep.at,status:'open',fixedAt:null,votes:0,confirms:0,reopened:0,comments:[],reports:[rep]};S.issues.unshift(i);msg=`Sent to the admin office: ${r.n}, ${FL[S.floor]}`}
+ const cut=trimNew(i,rep);if(cut)msg+=` (${cut} photo${cut>1?'s':''} left out: this ticket is full)`;
  if(!save()){rep.photos=[];save();msg+=' (photos too large to keep in this browser)'}
  S.form=false;S.photos=[];S.err='';S.draft={cat:'',urg:'Medium',text:'',by:D_.by,anon:D_.anon};
  S.drop=r.id;renderDept();S.drop=null;toast(msg)});
@@ -908,7 +936,7 @@ themeBtn();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',
 new MutationObserver(themeBtn).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const start=data=>{
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
- S.issues=saved?.issues?.length?saved.issues:seed();S.voted=saved?.voted||[];S.flagged=saved?.flagged||[];S.role=saved?.role||'student';
+ S.issues=saved?.issues?.length?saved.issues:seed();S.voted=saved?.voted||[];S.flagged=saved?.flagged||[];
  S.issues=S.issues.filter(i=>roomById(i.room));
  for(const i of S.issues){const r=roomById(i.room);if(r.n!==i.roomName&&i.dept==='seecs')i.roomName=r.n;if(!i.comments)i.comments=i.sample?seedCm(i):[];i.confirms??=0;i.reopened??=0}
  save();
