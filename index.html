@@ -401,7 +401,7 @@ const D=[
  {id:'nls',code:'NLS',name:'NUST Law School',color:'#15803d',roof:'law',tpl:'law',floors:6,labs:[]}
 ];
 const FL=['Ground floor','1st floor','2nd floor','3rd floor','4th floor','5th floor'];
-const T={class:['Classroom','#e7eefc','#1f2a44'],hall:['Lecture hall','#dae4fb','#1c2b4d'],lab:['Lab','#e0f2ee','#163631'],office:['Office','#f4efe4','#332e27'],conf:['Meeting room','#f4efe4','#332e27'],wcm:['Men’s washroom','#dcEff9','#14314a'],wcf:['Women’s washroom','#f7e3ee','#3a1d30'],stairs:['Stairs','#e9eaee','#262830'],lift:['Lift','#e9eaee','#262830'],lobby:['Lobby','#fcefdc','#3a2d1b'],cafe:['Café','#fde5df','#3b221f'],kiosk:['Kiosk','#fff0d1','#3a2f17'],prayer:['Prayer room','#ebeedd','#2c3021'],read:['Reading room','#eee6f6','#2e2437'],way:['Hallway','#fbfbf8','#1b2131']};
+const T={class:['Classroom','#e7eefc','#1f2a44'],hall:['Lecture hall','#dae4fb','#1c2b4d'],lab:['Lab','#e0f2ee','#163631'],games:['Games room','#e6f4d8','#25381a'],office:['Office','#f4efe4','#332e27'],conf:['Meeting room','#f4efe4','#332e27'],wcm:['Men’s washroom','#dcEff9','#14314a'],wcf:['Women’s washroom','#f7e3ee','#3a1d30'],stairs:['Stairs','#e9eaee','#262830'],lift:['Lift','#e9eaee','#262830'],lobby:['Lobby','#fcefdc','#3a2d1b'],cafe:['Café','#fde5df','#3b221f'],kiosk:['Kiosk','#fff0d1','#3a2f17'],prayer:['Prayer room','#ebeedd','#2c3021'],read:['Reading room','#eee6f6','#2e2437'],way:['Hallway','#fbfbf8','#1b2131']};
 const CATS=['Plumbing','Electrical','Furniture','AC & fans','Wi-Fi & IT','Cleanliness','Other'];
 const URG=['Low','Medium','Urgent'];
 const ST={open:'Reported',progress:'In progress',fixed:'Fixed'};
@@ -466,16 +466,16 @@ function getFloor(d,f){const key=d.id+f;if(PC[key])return PC[key];
   decor=f===0?`<rect x="400" y="580" width="80" height="40" fill="var(--path)"/>`:'';
   if(f===0)over=`<rect x="400" y="575" width="80" height="10" style="fill:light-dark(${T.lobby[1]},${T.lobby[2]})"/><path d="M400 580A40 40 0 0 1 440 540V580M480 580A40 40 0 0 0 440 540" fill="none" stroke="var(--wall)" stroke-width="1.6"/><text x="440" y="612" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Main entrance (double doors)</text>`}
  else if(d.tpl==='law'){ // lounge in the middle, classrooms only, washrooms at the two far ends
-  const pair=()=>[cls(),cls()];
+  const row=n=>Array.from({length:n},cls); // 10 classrooms a floor: 3 above and 2 below the corridor on each side
   strips=[{x:40,y:40,w:80,h:540,dir:'v',door:'e',items:[it('wcm',1,'Gents')]},
-   {x:120,y:40,w:210,h:240,dir:'h',door:'s',items:pair()},{x:120,y:340,w:210,h:240,dir:'h',door:'n',items:pair()},
+   {x:120,y:40,w:210,h:240,dir:'h',door:'s',items:row(3)},{x:120,y:340,w:210,h:240,dir:'h',door:'n',items:row(2)},
    {x:330,y:40,w:70,h:220,dir:'v',door:'e',items:[it('stairs',1,'Left stairs')]},
    {x:400,y:40,w:200,h:540,dir:'h',door:null,items:[it('lobby',1,f===0?'Entrance Lounge':'Lounge')]},
    {x:600,y:40,w:70,h:220,dir:'v',door:'w',items:[it('stairs',1,'Right stairs')]},
-   {x:670,y:40,w:210,h:240,dir:'h',door:'s',items:pair()},{x:670,y:340,w:210,h:240,dir:'h',door:'n',items:pair()},
+   {x:670,y:40,w:210,h:240,dir:'h',door:'s',items:row(3)},{x:670,y:340,w:210,h:240,dir:'h',door:'n',items:row(2)},
    {x:880,y:40,w:80,h:540,dir:'v',door:'w',items:[it('wcf',1,'Ladies')]}];
   way='M120 280H330V340H120ZM670 280H880V340H670Z';wl=[225,315];outline='M40 40H960V580H40Z';
-  if(f===0){decor='<rect x="460" y="580" width="80" height="40" fill="var(--path)"/>';
+  if(f===0){strips.push({x:400,y:40,w:200,h:90,dir:'h',door:'s',items:[it('games',1,'Table Tennis Room')]});decor='<rect x="460" y="580" width="80" height="40" fill="var(--path)"/>';
    over=`<rect x="460" y="575" width="80" height="10" style="fill:light-dark(${T.lobby[1]},${T.lobby[2]})"/><path d="M460 580A40 40 0 0 1 500 540V580M540 580A40 40 0 0 0 500 540" fill="none" stroke="var(--wall)" stroke-width="1.6"/><text x="500" y="612" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Main entrance</text>`}}
  else if(d.tpl==='spine'){
   strips=[{x:40,y:40,w:920,h:220,dir:'h',door:'s',items:[it('stairs',.55,'Stairs A'),mix(),cls(),cls(),it('wcm',.6),it('wcf',.6),mix(),cls(),it('stairs',.55,'Stairs B')]},
@@ -500,7 +500,7 @@ function getFloor(d,f){const key=d.id+f;if(PC[key])return PC[key];
    let n=t.n;if(t.t==='class')n=d.tpl==='seecs'?`CR-${f*6+(++cn)}`:`CR-${f===0?'G':f}${String(++cn).padStart(2,'0')}`;if(t.t==='wcm'&&!n)n='Washroom (M)';if(t.t==='wcf'&&!n)n='Washroom (F)';if(t.t==='lift')n='Lift';
    rooms.push({...R,id:`${d.id}-${f}-${i++}`,t:t.t,n,door:s.door,added:s.added,p:`M${R.x} ${R.y}h${R.w}v${R.h}h${-R.w}Z`,lx:R.x+R.w/2,ly:R.y+R.h/2})}}
  if(d.tpl==='seecs'){const lo=rooms.find(r=>r.t==='lobby');Object.assign(lo,{p:'M370 40H510V260H580V580H300V260H370Z',lx:440,ly:420});if(f===0)rooms[0].dpos=290}
- if(d.tpl==='law'){Object.assign(rooms.find(r=>r.t==='lobby'),{p:'M400 40H600V260H670V580H330V260H400Z',lx:500,ly:420});for(const r of rooms)if(r.t==='wcm'||r.t==='wcf')r.dpos=310}
+ if(d.tpl==='law'){Object.assign(rooms.find(r=>r.t==='lobby'),{p:`M400 ${f===0?130:40}H600V260H670V580H330V260H400Z`,lx:500,ly:420});for(const r of rooms)if(r.t==='wcm'||r.t==='wcf')r.dpos=310}
  rooms.push({id:`${d.id}-${f}-hall`,t:'way',n:'Hallway',p:way,lx:wl[0],ly:wl[1],way:true,...(d.tpl==='seecs'?{px:620,py:230}:{})});
  return PC[key]={rooms,outline,decor,over}}
 const roomById=id=>{const[dd,ff]=id.split('-');const d=D.find(x=>x.id===dd);return d&&getFloor(d,+ff).rooms.find(r=>r.id===id)};
