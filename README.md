@@ -38,7 +38,7 @@ Leaking taps, dead lights and broken chairs often stay broken for weeks. Reporti
 
 ## Features
 
-- **Illustrated campus:** a skyline with one hand-drawn building per school (SEECS, SMME, SCME, NBS, S3H, SADA, SNS, NICE), plus school cards with live issue counts.
+- **Illustrated campus:** a skyline with one hand-drawn building per school (SEECS, SMME, SCME, NBS, S3H, SADA, SNS, NICE, and the NLS law tower), plus school cards with live issue counts.
 - **Interactive floor plans:** every school has drawn plans for each floor with classrooms, labs, washrooms, hallways, stairs, lifts, offices, cafés and prayer rooms. Every room is clickable.
 - **3D building view:** the floors of a school stack up in 3D; tap any room on any floor to report there.
 - **Heatmap:** colours every room by how many reports and "me too"s it has, so problem areas stand out.
@@ -81,7 +81,7 @@ Leaking taps, dead lights and broken chairs often stay broken for weeks. Reporti
 - **Admin sign-in:** Firebase Authentication with email and password.
 - **Offline fallback:** if the database can't be reached, the app keeps working and saves to the browser's localStorage. The header then shows **This device**.
 - **Security rules** in Firestore ([`firestore.rules`](firestore.rules)) check every change on the server. Anyone can send a report or add to a ticket, but nobody except the signed-in admin can change its progress, post as the admin office, or delete it. Tickets must also have the required fields and stay within size limits.
-- Floor plans are data: each school has a template (`spine`, `courtyard`, `L`, or a custom `seecs` layout drawn from a student's description) and a list of labs. Plans are generated from this data, so adding a building or swapping in a real layout means editing data, not drawing code.
+- Floor plans are data: each school has a template (`spine`, `courtyard`, `L`, or the custom `seecs` and `law` layouts drawn from student descriptions) and a list of labs. Plans are generated from this data, so adding a building or swapping in a real layout means editing data, not drawing code.
 - Data model: an **issue** (school, floor, room, category, status, timestamps) holds a list of **reports** (name, text, urgency, photos, time).
 - Future work: NUST login (LMS/Qalam) so only students and staff can post, photo storage in Firebase Storage, and email or SMS notifications to maintenance staff.
 
